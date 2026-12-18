@@ -124,7 +124,7 @@ const OPERATING_HOURS = [1, 2, 3, 4, 5, 6, 7].map((day) => ({
 const DEMO_PASSWORD = 'demo1234';
 const DEMO_USERS = [
   { userId: 1, name: 'Anisa Pelanggan', email: 'pelanggan@demo.com', phone: '+6281234567890', role: 'customer', createdAt: '2024-01-15T08:00:00.000Z' },
-  { userId: 2, name: 'Budi Staf', email: 'staf@demo.com', phone: '+6281234567891', role: 'staf', createdAt: '2024-03-01T08:00:00.000Z' },
+  { userId: 2, name: 'Ember Staf', email: 'staf@demo.com', phone: '+6281234567891', role: 'staf', createdAt: '2024-03-01T08:00:00.000Z' },
   { userId: 3, name: 'Citra Owner', email: 'owner@demo.com', phone: '+6281234567892', role: 'owner', createdAt: '2023-06-01T08:00:00.000Z' },
 ];
 const SAMPLE_CUSTOMERS = [ // data contoh

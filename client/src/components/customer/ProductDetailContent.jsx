@@ -62,7 +62,7 @@ export default function ProductDetailContent({ product, wishlist, notify }) {
           <div>
             <p id="jumlah-label" className="text-sm font-bold text-cocoa mb-3">Jumlah</p>
             <div className="flex flex-wrap items-center gap-3">
-              <QuantityStepper value={p.quantity} max={p.maxQuantity} onChange={p.setQuantity} label="Jumlah" />
+              <QuantityStepper value={p.quantity} max={p.maxQuantity} onChange={p.setQuantity} label="Jumlah" stockLimited={p.isReady} />
               {p.isReady && p.inCart > 0 && (
                 <span className="text-xs text-cocoa-muted">{p.inCart} sudah di keranjang · maks. {p.maxQuantity} lagi</span>
               )}

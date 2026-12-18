@@ -28,7 +28,7 @@ const DEMO_USERS = [
   },
   {
     user_id: 2,
-    name: 'Budi Staf',
+    name: 'Ember Staf',
     email: 'staf@demo.com',
     phone: '+6281234567891',
     password: 'demo1234',

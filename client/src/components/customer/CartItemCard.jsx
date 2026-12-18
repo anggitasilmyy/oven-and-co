@@ -73,6 +73,7 @@ export default function CartItemCard({ line, maxQuantity, onQuantityChange, onRe
             max={stepperMax}
             // Jumlah asli tetap terlihat walau stepper nonaktif (bukan "0")
             showValueWhenDisabled
+            stockLimited={isReady}
             onChange={onQuantityChange}
             label={`Jumlah ${line.name}`}
           />
