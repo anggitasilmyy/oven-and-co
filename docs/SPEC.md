@@ -79,7 +79,7 @@ FR-41 – FR-44 disetujui Pemilik Project 12 Nov 2026 (CR-04a, bagian 13); imple
 FR-45 – FR-46 berlaku sejak tahap CR-04b dimulai (Step 6.9; keputusan desain K09 – K14, K25 disetujui 12 Nov 2026;
 izin mulai tahap oleh Pemilik Project setelah CR-04a selesai, bagian 14). FR-47 berlaku sejak tahap CR-04c (Step 6.10; bagian 15).
 FR-48 – FR-50 ditetapkan oleh CR-05 (bagian 16; Step 6.11); implementasi hanya per CP yang diizinkan Pemilik Project — saat ini
-**CP0 (dokumentasi)**, kode belum diubah.
+**CP0 – CP3 selesai**; CP4 – CP5 belum dikerjakan.
 
 ## 4. Status Pesanan
 
@@ -893,8 +893,10 @@ Yang TIDAK berubah oleh CR-04c: tab Penjualan AD-08 & `/reports/sales`, Dashboar
 - Dokumen sumber: `docs/change-requests/CR-05_Laporan_Owner_Biaya_Bahan.md` (versi 1.2, normatif) dan rekaman
   `docs/change-requests/CR-05_Persetujuan_Pemilik_Project.md` (versi 1.2). Versi 1.0 (tabel harga bahan, CSV, produk terendah,
   filter tipe, laporan mingguan/bulanan) **dicabut**; pertanyaan terbuka versi 1.1 **seluruhnya dijawab** oleh F-01 – F-08.
-- Implementasi: Step 6.11 di `docs/ROADMAP.md` (CP0 – CP5), hanya per CP yang diizinkan. Status: **CP0**; kode, skema, dan
-  database belum berubah.
+- Implementasi: Step 6.11 di `docs/ROADMAP.md` (CP0 – CP5), hanya per CP yang diizinkan. Status: **CP0 – CP3 selesai**;
+  CP4 – CP5 belum dikerjakan. Skema & database tidak berubah. Status AC-48.x – AC-50.x belum ditetapkan PASS: uji akhir
+  (harness MySQL IT-39 – IT-42, termasuk jalur harga PO di MySQL, dan AC-NF penuh) menunggu CP5. Keputusan & kontrak CP3
+  K3-01 – K3-05: rekaman persetujuan CR-05 bagian 3a.
 
 Lingkup CR-05 hanya empat kebutuhan dosen:
 

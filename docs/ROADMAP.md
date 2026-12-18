@@ -1881,8 +1881,8 @@ CR-02) tidak berubah.
 
 ### Step 6.11 — Laporan Penjualan Owner & Estimasi Biaya Bahan Harian (CR-05)
 
-- Status: **CP0 selesai** (commit `345b0ab`). **CP1 selesai** (commit `64eb3ca`). **CP2 selesai, menunggu review
-  Pemilik Project.** CP3 – CP5 **belum dimulai dan belum diizinkan.** Branch kerja
+- Status: **CP0 selesai** (commit `345b0ab`). **CP1 selesai** (commit `64eb3ca`). **CP2 selesai** (commit `59dc553`).
+  **CP3 selesai** (18 Des 2026; keputusan & catatan CP3 di bawah). CP4 – CP5 **belum dimulai dan belum diizinkan.** Branch kerja
   `feat/cr-05-owner-reports-material-costs`. Dikerjakan setelah Step 7 & 8 (PR #40) dan #41; ditempatkan di sini karena
   memperluas laporan Step 6.4.7/6.10.
 - Ruang lingkup (hanya empat kebutuhan dosen; keputusan final F-01 – F-08): FR-48 – FR-50, BR-37 – BR-40, AC-48.1 – AC-50.4
@@ -1912,8 +1912,8 @@ CR-02) tidak berubah.
 |---|---|---|
 | CP0 | Dokumen CR-05 v1.2 + rekaman v1.2; SPEC bagian 2, 3, 5, 6, 7, 10, 12/15 (catatan), 16; AGENTS.md §1; Step ini | Tidak |
 | CP1 | Backend & mock laporan penjualan: aturan murni filter jenis cake (satu fungsi untuk pilih & ketik), persentase metode bayar (jumlah transaksi) & pickup/delivery; perluasan aditif `GET /api/admin/reports/sales` + validator `category_id`, `q`; unit test & paritas | Tidak — **selesai** (`64eb3ca`) |
-| CP2 | UI tab Penjualan: komponen filter jenis cake (dropdown + kotak ketik + Reset + keterangan cakupan), best seller terfilter, persentase metode (OVO terlihat), kartu pickup & delivery | Tidak — **selesai, menunggu review** |
-| CP3 | Backend & mock biaya bahan harian: aturan murni BR-39 & `GET /api/admin/reports/material-costs?date=`; unit test & paritas | Tidak |
+| CP2 | UI tab Penjualan: komponen filter jenis cake (dropdown + kotak ketik + Reset + keterangan cakupan), best seller terfilter, persentase metode (OVO terlihat), kartu pickup & delivery | Tidak — **selesai** (`59dc553`) |
+| CP3 | Backend & mock biaya bahan harian: aturan murni BR-39 & `GET /api/admin/reports/material-costs?date=`; unit test & paritas | Tidak — **selesai** |
 | CP4 | UI bagian Kebutuhan & Estimasi Biaya Bahan Harian di tab Operasional (pemilih tanggal sendiri; bagian CR-04c tidak diubah) | Tidak |
 | CP5 | Uji penuh: server `npm test`, client `test:unit` & Vitest, harness MySQL (IT-39 – IT-42), paritas mock = API, e2e & visual 360 – 1920 px; regresi Step 5.8 & 6.7 – 6.10 (termasuk IT-29 & AC-47.x); `docs/TEST_CASES.md`; status AC di SPEC bagian 16 | Tidak (database uji saja) |
 
@@ -1956,6 +1956,45 @@ diubah. Uji: client `test:unit` 341/341 (baru `tests/unit/salesReportFilterUi.te
 build lulus; e2e `client/tests/step-6.11/func.e2e.mjs` mode mock 32/32 (360 – 1920 px) & mode API 33/33 (360/768/1024/1440 px;
 server lokal sementara, `AUTO_CANCEL_ENABLED=false`, SELECT setelah uji: tanpa baris riwayat status/notifikasi/poin/audit
 baru); regresi e2e Step 5.8 67/67 dan Step 6.10 Operasional 20/20 (mode mock), visual Step 5.8 & 6.10 tanpa masalah tata letak.
+
+Keputusan CP3 (18 Des 2026; audit hanya-baca + klarifikasi, disetujui Pemilik Project — rincian & kontrak JSON di
+`docs/change-requests/CR-05_Persetujuan_Pemilik_Project.md` bagian 3a). Izin CP3 diberikan bertahap: tahap pertama hanya
+dokumentasi (ROADMAP & rekaman persetujuan); coding dimulai setelah dokumentasi diperiksa. Tanpa perubahan database.
+- Tanggal `date`: kosong = hari ini WIB; tanggal lampau boleh **tanpa batas bawah**; maksimal hari ini + 29; pesan 400 sama
+  dengan FR-40: "Tanggal tidak valid." (format/tanggal tidak ada) dan "Tanggal di luar rentang." (> hari ini + 29).
+- Perhitungan: WO `production_date` = D berstatus Draft/Diproses/Selesai; takaran `work_order_recipes` bila
+  `recipe_snapshot_at` terisi, selain itu `product_materials`; kebutuhan eksak BigInt milli-satuan; harga = baris PO dengan
+  status PO **dipesan, diterima_sebagian, diterima** dan `ordered_at` < awal hari D+1 WIB (Asia/Jakarta) — seluruh PO yang
+  dipesan pada tanggal laporan D dapat dipakai, PO yang dipesan mulai tanggal D+1 tidak dapat dipakai; dipilih `ordered_at`
+  terbaru lalu `po_id` terbesar; biaya per bahan = round(kebutuhan × harga) setengah menjauhi nol ke sen, **satu kali per bahan**
+  (BR-22); total = Σ biaya bahan berharga; agregasi BigInt tanpa floating point; satu `runInReadSnapshot`; tanpa operasi
+  tulis; mock = API (aturan murni yang sama).
+- Tanggal tanpa WO: `workOrders: []`, `materials: []`, `total_cost: 0`, `complete: true`, `materialsWithoutPrice: []`,
+  `productsWithoutRecipe: []` (CP4: empty state "tidak ada Work Order pada tanggal tersebut").
+- **Keterbatasan yang diterima:** status PO dibaca saat laporan dibuat (database tidak menyimpan riwayat status PO). PO yang
+  Dibatalkan saat laporan dibaca tidak pernah menjadi sumber harga, juga bila sebelumnya Dipesan/Diterima Sebagian; laporan
+  tanggal lampau dapat berubah bila PO sumber harganya kemudian dibatalkan. Tidak dibuat riwayat status PO; aturan CR-05
+  tidak berubah.
+
+Catatan CP3 (18 Des 2026): `GET /api/admin/reports/material-costs?date=` (Owner; Staf 403; tanpa token 401; `request_id`
+400) sesuai K3-01 – K3-05. Aturan murni baru `server/src/services/materialCostRules.service.js` = port
+`client/src/utils/rules/materialCost.js`; pembacaan `server/src/services/materialCostReport.service.js` (validasi tanggal 400
+sebelum snapshot, satu `runInReadSnapshot`, hanya `findMany`); mock `client/src/services/mock/materialCostReport.js` (aturan
+murni yang sama, hanya membaca); tambahan aditif pada `report.routes.js`, `adminReport.validator.js`
+(`validateMaterialCostQuery`), `businessConstants.js` / `constants/report.js` (`MATERIAL_COST_*`), dan `reportService.js`
+(`getMaterialCostReport`). `/reports/sales`, `/reports/operations`, UI, ekspor, schema, migrasi, seed, dan `.env` tidak berubah.
+Uji: server 827/827 (baru `tests/materialCostRules.test.js`, `tests/materialCostReportRoute.test.js`), client `test:unit`
+345/345 (baru `tests/unit/materialCostMock.test.mjs`), Vitest 65/65 (baru `tests/vitest/materialCost.test.mjs`: uji silang
+client = server termasuk 400 kasus acak), lint 0 error, build lulus. Paritas GET-only
+`client/tests/step-6.11/materialCostParity.diff.mjs` mock = API **14/14** terhadap database pengembangan
+`127.0.0.1:3308/oven_and_co` (server lokal sementara, `AUTO_CANCEL_ENABLED=false`); `CHECKSUM TABLE` **45/45 tabel identik**
+sebelum & sesudah, jumlah baris & ID terakhir identik. GET tanggal satu-satunya WO di database (Draft, resep saat ini)
+cocok dengan perhitungan SQL hanya-baca; tanpa PO → seluruh bahan "belum dapat dihitung". Review S1: tanggal sebelum tahun
+1000 diterima (K3-01) dan diverifikasi hanya-baca tanpa error MySQL (respons kosong); tahun 0000 – 0099 ditolak helper
+kalender FR-40 — dikunci dengan uji batas, tanpa perubahan kode. Keterbatasan: database pengembangan belum memiliki PO, sehingga
+jalur harga di MySQL nyata dan uji integrasi **IT-41/IT-42 menunggu CP5** (harness `tests-mysql`, database uji terisolasi);
+mock memakai jam perangkat (hasil identik di perangkat WIB); `MILLI_PRECISION_LOST` tidak tercapai lewat HTTP karena batas 422
+diperiksa lebih dulu (diuji di tingkat aturan).
 
 ---
 

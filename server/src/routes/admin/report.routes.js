@@ -8,7 +8,10 @@ const auth = require('../../middlewares/auth');
 const requireRole = require('../../middlewares/requireRole');
 const salesReportService = require('../../services/salesReport.service');
 const operationsReportService = require('../../services/operationsReport.service');
-const { validateReportQuery, validateSalesReportQuery } = require('../../validators/adminReport.validator');
+const materialCostReportService = require('../../services/materialCostReport.service');
+const {
+  validateReportQuery, validateSalesReportQuery, validateMaterialCostQuery,
+} = require('../../validators/adminReport.validator');
 
 const router = express.Router();
 
@@ -37,6 +40,17 @@ router.get(
   asyncHandler(async (req, res) => {
     const filter = validateReportQuery(req.query);
     res.status(200).json({ status: 'success', data: await operationsReportService.getOperationsReport(filter) });
+  })
+);
+
+// CR-05 · FR-50 · BR-39 · AD-08 tab Operasional (bagian tambahan, Owner) — kebutuhan & estimasi biaya bahan satu tanggal;
+// endpoint terpisah dari /operations (tidak berubah); hanya membaca. Kontrak = keputusan CP3 K3-02.
+// GET /api/admin/reports/material-costs?date=YYYY-MM-DD (kosong = hari ini WIB; maks. hari ini + 29)
+router.get(
+  '/material-costs',
+  asyncHandler(async (req, res) => {
+    const filter = validateMaterialCostQuery(req.query);
+    res.status(200).json({ status: 'success', data: await materialCostReportService.getMaterialCostReport(filter) });
   })
 );
 

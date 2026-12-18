@@ -74,6 +74,15 @@ export const REPORT_FILTER_ERROR_TEXT = Object.freeze({
   SEARCH_TOO_LONG: `Kata kunci maksimal ${REPORT_PRODUCT_SEARCH_MAX} karakter.`,
 });
 
+// CR-05 · FR-50 · BR-39 · AD-08 tab Operasional — kebutuhan & estimasi biaya bahan harian (Step 6.11 CP3; keputusan K3-01 –
+// K3-05). Nilai sama dengan server utils/businessConstants.js (uji silang tests/vitest/materialCost.test.mjs).
+export const MATERIAL_COST_MAX_AHEAD_DAYS = 29;
+export const MATERIAL_COST_DATE_ERROR_TEXT = Object.freeze({ INVALID: 'Tanggal tidak valid.', OUT_OF_RANGE: 'Tanggal di luar rentang.' });
+export const MATERIAL_COST_WO_STATUSES = Object.freeze(['draft', 'diproses', 'selesai']);
+export const MATERIAL_COST_PRICE_PO_STATUSES = Object.freeze(['dipesan', 'diterima_sebagian', 'diterima']);
+export const MATERIAL_COST_RECIPE_SOURCE = Object.freeze({ SNAPSHOT: 'snapshot', CURRENT: 'current' });
+export const MATERIAL_COST_STATUS = Object.freeze({ DIHITUNG: 'dihitung', BELUM_DAPAT_DIHITUNG: 'belum_dapat_dihitung' });
+
 // CR-05 · FR-48 · FR-49 · AD-08 tab Penjualan (Step 6.11 CP2) — UI filter jenis cake & persentase. Kriteria filter disimpan
 // di URL (?kategori=, ?cari=; CR-05 §5.1); teks keterangan kata per kata dari dokumen CR-05 §5.1 – §5.4.
 export const REPORT_CAKE_FILTER_PARAM = Object.freeze({ CATEGORY: 'kategori', SEARCH: 'cari' });

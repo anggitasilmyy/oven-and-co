@@ -427,6 +427,16 @@ const REPORT_FILTER_ERROR_TEXT = Object.freeze({
   SEARCH_TOO_LONG: `Kata kunci maksimal ${REPORT_PRODUCT_SEARCH_MAX} karakter.`,
 });
 
+// CR-05 · FR-50 · BR-39 · AD-08 tab Operasional — kebutuhan & estimasi biaya bahan harian (client constants/report.js;
+// keputusan CP3 K3-01 – K3-05, rekaman persetujuan CR-05 bagian 3a). Tanggal: kosong = hari ini WIB, tanpa batas bawah,
+// maks. hari ini + 29; pesan sama dengan FR-40. WO Dibatalkan tidak dihitung; harga hanya dari PO berstatus berikut.
+const MATERIAL_COST_MAX_AHEAD_DAYS = 29;
+const MATERIAL_COST_DATE_ERROR_TEXT = Object.freeze({ INVALID: 'Tanggal tidak valid.', OUT_OF_RANGE: 'Tanggal di luar rentang.' });
+const MATERIAL_COST_WO_STATUSES = Object.freeze(['draft', 'diproses', 'selesai']);
+const MATERIAL_COST_PRICE_PO_STATUSES = Object.freeze(['dipesan', 'diterima_sebagian', 'diterima']);
+const MATERIAL_COST_RECIPE_SOURCE = Object.freeze({ SNAPSHOT: 'snapshot', CURRENT: 'current' });
+const MATERIAL_COST_STATUS = Object.freeze({ DIHITUNG: 'dihitung', BELUM_DAPAT_DIHITUNG: 'belum_dapat_dihitung' });
+
 // Step 6.4.8 · FR-35 · AD-10 Pelanggan & Ulasan (client constants/adminCustomer.js). Asumsi prototype: balasan admin
 // maks. 500 karakter (reviews.admin_reply bertipe TEXT); filter rating 'semua' atau bintang tepat 1–5.
 const ADMIN_REPLY_MAX = 500;
@@ -632,6 +642,12 @@ module.exports = {
   REPORT_PRODUCT_SEARCH_MAX,
   REPORT_CATEGORY_ID_MAX,
   REPORT_FILTER_ERROR_TEXT,
+  MATERIAL_COST_MAX_AHEAD_DAYS,
+  MATERIAL_COST_DATE_ERROR_TEXT,
+  MATERIAL_COST_WO_STATUSES,
+  MATERIAL_COST_PRICE_PO_STATUSES,
+  MATERIAL_COST_RECIPE_SOURCE,
+  MATERIAL_COST_STATUS,
   ADMIN_REPLY_MAX,
   ADMIN_REVIEW_RATING_ALL,
   DISCOUNT_TYPE,

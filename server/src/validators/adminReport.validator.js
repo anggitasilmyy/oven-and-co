@@ -6,7 +6,7 @@
 // (default halaman AD-08). from/to diabaikan untuk periode selain rentang (sama dengan mock).
 
 const { z, parseOrThrow, createError } = require('./zodHelpers');
-const { REPORT_PERIOD } = require('../utils/businessConstants');
+const { REPORT_PERIOD, MATERIAL_COST_DATE_ERROR_TEXT } = require('../utils/businessConstants');
 const { parseProductFilter } = require('../services/salesInsightRules.service');
 
 const DATE_PARAM_MAX = 10; // "YYYY-MM-DD"
@@ -42,7 +42,20 @@ function validateSalesReportQuery(query) {
   return { ...base, category_id: filter.categoryId, q: filter.query };
 }
 
+/**
+ * CR-05 · FR-50 · K3-01 — query GET /api/admin/reports/material-costs: hanya bentuk `date` (teks atau tidak ada; mis.
+ * `?date=a&date=b` → 400). Kalender & batas hari ini + 29 di materialCostRules.resolveMaterialCostDate (pesan sama dengan
+ * mock). Parameter lain diabaikan.
+ * @returns {{date?: string}}
+ */
+function validateMaterialCostQuery(query) {
+  const date = query?.date;
+  if (date !== undefined && typeof date !== 'string') throw createError(MATERIAL_COST_DATE_ERROR_TEXT.INVALID, 400);
+  return date === undefined ? {} : { date };
+}
+
 module.exports = {
   validateReportQuery,
   validateSalesReportQuery,
+  validateMaterialCostQuery,
 };
