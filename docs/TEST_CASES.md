@@ -26,14 +26,16 @@ validation rules (VR) di SPEC punya minimal satu skenario uji yang dapat ditelus
   opsional) **belum dijalankan**. Empat TC-nya berstatus PASS [R3] (rincian [R3] di bagian 3 dan bagian 9). Full MySQL
   harness `server/tests-mysql` juga dijalankan satu kali pada Step 7 [R5]: 27 suite, 182/183 (1 kegagalan tingkat suite =
   14 P1b, baseline bergantung jam); 21 TC [H] terpetakan per test dan lulus.
+- **CR-05 (Step 6.11 CP5):** BR-37 – BR-40, IT-39 – IT-42, dan e2e CR-05 dicatat terpisah di bagian 10 dengan sumber bukti
+  [C1] – [C5]; bagian 4 – 9 tetap snapshot Step 7.
 
 ## 3. Referensi
 
 | Dokumen | Bagian |
 |---|---|
-| `docs/SPEC.md` | 2 (aktor & hak akses), 4 (status pesanan), 5 (BR-01 – BR-36), 6 (validation rules), 7 (layar & peran), 12 – 15 (CR-03, CR-04a/b/c) |
-| `docs/ROADMAP.md` | Step 7; catatan bukti uji Step 5.x, 6.1 – 6.10 |
-| `docs/change-requests/` | CR-03 Revisi 8, CR-04 Draft 0.8.3 + Errata E1/E1.1 (rincian normatif CR-03/CR-04) |
+| `docs/SPEC.md` | 2 (aktor & hak akses), 4 (status pesanan), 5 (BR-01 – BR-36; BR-37 – BR-40 di bagian 10), 6 (validation rules), 7 (layar & peran), 12 – 16 (CR-03, CR-04a/b/c, CR-05) |
+| `docs/ROADMAP.md` | Step 7; catatan bukti uji Step 5.x, 6.1 – 6.10; Step 6.11 CP5 (CR-05, bagian 10) |
+| `docs/change-requests/` | CR-03 Revisi 8, CR-04 Draft 0.8.3 + Errata E1/E1.1 (rincian normatif CR-03/CR-04); CR-05 v1.2 + rekaman persetujuan v1.2 (bagian 10; SPEC bagian 16) |
 | `AGENTS.md` | Aturan kerja & stack |
 
 ### Sumber bukti dan arti status
@@ -270,3 +272,70 @@ konkurensi database & rollback kini didukung [R5] untuk TC yang terpetakan, seda
 | Gap terbuka | G-01 (route test otomatis auth), G-04 (MySQL & e2e) | Terbuka (G-02 CLOSED 20 Nov 2026; G-03 CLOSED 19 Nov 2026) |
 | Harness MySQL | `server/tests-mysql` 01 – 27 | **Dijalankan penuh satu kali** 20 Nov 2026 21.36 – 21.50 WIB [R5]: 27 suite, 183 test, **182 PASS, 1 FAIL** (suite 14 P1b, baseline), 0 SKIP, exit code 1 → 21 TC [H] naik ke PASS [R5] (TC-BR-07-02 dipetakan ke P2 – P4, 6/6 ✔); P1b tetap tercatat sebagai kegagalan tingkat suite. Sebelumnya (Step 7c) prosedur harness hanya dipakai menyiapkan database uji tanpa suite. G-04 tetap terbuka |
 | e2e browser | `client/tests/step-*` | Belum dijalankan pada Step 7 |
+
+## 10. Pengujian CR-05 (Step 6.11 CP5)
+
+Bagian ini mencatat pengujian akhir CR-05 (`docs/SPEC.md` bagian 16; `docs/ROADMAP.md` Step 6.11 CP5) pada branch
+`feat/cr-05-owner-reports-material-costs`, commit **`875d20f`** (CP4) + dua file uji baru yang belum di-commit
+(`server/tests-mysql/28-cr05-owner-reports.it.test.js`, `client/tests/step-6.11/materialCost.e2e.mjs`). Bagian 4 – 9 di atas
+tetap merupakan snapshot Step 7 dan **tidak** diubah; matriks BR-37 – BR-40 dicatat di sini. Seluruh run dilakukan
+**18 Des 2026** di Windows 11 (Git Bash, Node v24.11.0, Prisma 6.19.3), berbeda dengan [R5] yang dijalankan di Linux WSL.
+Database pengembangan `127.0.0.1:3308/oven_and_co` tidak dipakai untuk penulisan: `CHECKSUM TABLE` 45/45 tabel identik
+sebelum dan sesudah setiap tahap. Di bagian ini status **PASS** berarti benar-benar dijalankan dan lulus pada [C1] – [C5];
+kegagalan yang tidak dipetakan ke TC CR-05 tetap tercatat di bagian 10.4 dan tidak dinyatakan PASS.
+
+### 10.1 Sumber bukti CR-05
+
+| Kode | Isi | Hasil |
+|---|---|---|
+| **[C1]** | Suite tanpa database & build: server `npm test`, client `npm run test:unit`, client `npm test` (Vitest), `npx oxlint`, `npm run build`, server `npm run db:check-spec` | **827/827**, **345/345**, **72/72** (11 file); lint 0 error, 3 warning (2 lama `Toast.jsx`; 1 baru: variabel `KEYS` tidak dipakai di `client/tests/step-6.11/materialCostParity.diff.mjs:57`, file uji CP3 — tidak diperbaiki); build sukses (peringatan ukuran chunk lama); skema sesuai SPEC §8 (44 tabel). Log "Can't reach database server" di server test adalah galat Prisma tiruan yang disengaja |
+| **[C2]** | Full MySQL harness `npm run test:mysql` (`C4_KEEP_CONTAINER=1`), database uji terisolasi `127.0.0.1:33306/ovenco_c4_test` (container sementara, tmpfs, migrasi + seed), pengaman `C4_MYSQL_IT` aktif | **28 suite, 191 test: 183 PASS, 8 FAIL.** Suite baru 28 **8/8 PASS** (IT-39 – IT-42). 8 kegagalan semuanya di luar CR-05 (bagian 10.4): suite 13 M8, M9a, M9b, M10b, M10c & suite 14 P9 (SIGTERM), suite 14 P1b (bergantung jam), suite 27 IT-27 (P2028). InnoDB 0 deadlock, 11 lock timeout (suite 05/07 yang sengaja menguji timeout, sama dengan [R5]). **Harness penuh TIDAK dinyatakan lulus** |
+| **[C3]** | Diagnosis IT-27: 4 run harness baru (`C4_ONLY=27-`), bergantian CR-05 `875d20f` dan `main` `45bd733` (worktree terpisah), lingkungan identik | Keempat run **6/7**, IT-27 gagal identik: 4 × P2028 (transaksi tidak dapat dimulai dalam `maxWait` 2000 ms; pool transaksi 4 koneksi), 26/30 penulisan berhasil, 0 deadlock, 0 lock timeout, ±2,9 s. Kegagalan sama di `main` → **baseline lingkungan Windows, bukan regresi CR-05** |
+| **[C4]** | Paritas mock = API: server API uji `127.0.0.1:4000` (`tests/run-api-test-server.sh` mode cek, `NODE_ENV=test`, `JWT_SECRET` khusus uji) terhubung ke database harness | CR-05 laporan penjualan **20/20**, biaya bahan **14/14**; regresi 6.8 **111/111**, 6.9 **83/83**, 6.10 **26/29** — 3 selisih (bagian 10.4) hanya artefak penomoran ID pada normalisasi skrip uji; setelah label ID dipetakan ulang **29/29 identik** |
+| **[C5]** | E2E & visual Playwright (1.66.1 sementara di luar repository; Chromium lokal), Vite mode mock `:5173` dan mode API `:5174` → server [C4] | Lihat bagian 10.3; semua lulus, 0 error konsol/halaman |
+
+### 10.2 Matriks BR-37 – BR-40 dan IT-39 – IT-42
+
+| TC ID | Req | Nama pengujian | Expected | Actual | Status | Referensi |
+|---|---|---|---|---|---|---|
+| TC-BR-37-01 | BR-37, AC-48.1, AC-48.3 | Filter jenis cake: pilih kategori ≡ ketik teks (MySQL) | Kriteria setara → hasil sama; keduanya diisi = keduanya cocok; tanpa beda huruf besar/kecil; filter sebelum batas 5; Reset = tanpa filter; kriteria tidak sah 400 | Lulus [C2] | PASS | `server/tests-mysql/28-cr05-owner-reports.it.test.js :: IT-39 & AC-48.1 – AC-48.3 … (150)` |
+| TC-BR-37-02 | BR-37, AC-48.1, AC-48.2 | Filter di UI tab Penjualan (mock & API) | Dropdown + kotak ketik + Reset + keterangan cakupan; URL menyimpan kriteria | Lulus [C5] 5 lebar × 2 mode | PASS | `client/tests/step-6.11/func.e2e.mjs` |
+| TC-BR-38-01 | BR-38, AC-48.2 | Filter hanya mengubah `bestSellers`; field lama tetap; IT-29 | Respons tanpa filter identik; omzet pembanding = KPI | Lulus [C2] | PASS | `28-cr05-owner-reports.it.test.js :: IT-39 … IT-29 (150)`; `27-cr04c-operations-report.it.test.js :: IT-29 & AC-47.3 …` |
+| TC-BR-38-02 | BR-38, AC-49.1, AC-49.2 | Persentase metode (jumlah transaksi, OVO 0 → 1) & pickup/delivery = ringkasan = SQL (MySQL) | Σ metode = Σ pickup+delivery = `kpi.transactions`; 1 desimal; tanpa persentase nominal; tidak dipengaruhi filter | Lulus [C2] | PASS | `28-cr05-owner-reports.it.test.js :: IT-40 & AC-49.1 – AC-49.2 … (190)` |
+| TC-BR-39-01 | BR-39, AC-50.1 – AC-50.3 | Kebutuhan & biaya bahan harian: WO non-batal × snapshot/resep saat ini; PO valid terakhir < awal D+1 WIB; sen; belum dapat dihitung = SQL (MySQL) | Draft/Dibatalkan & PO D+1 tidak dipakai; tie → `po_id` terbesar; tanpa harga → `belum_dapat_dihitung`, total belum lengkap | Lulus [C2] | PASS | `28-cr05-owner-reports.it.test.js :: IT-41 … (227)`, `(339)`, `(351)`, `(371)`, `(387)` |
+| TC-BR-39-02 | BR-39, AC-50.1 – AC-50.4, AC-NF | Bagian "Kebutuhan & Estimasi Biaya Bahan Harian" di UI (mock & API) | Lihat bagian 10.3 | Lulus [C5] 5 lebar × 2 mode | PASS | `client/tests/step-6.11/materialCost.e2e.mjs` |
+| TC-BR-40-01 | BR-40, AC-50.4 | Owner saja; hanya membaca; `/reports/operations` identik; baca × tulis bersamaan (MySQL) | 401/403; `request_id` 400; `CHECKSUM TABLE` 16 tabel identik; 0 deadlock | Lulus [C2] | PASS | `28-cr05-owner-reports.it.test.js :: IT-42 & AC-50.4 … (405)` |
+| TC-BR-40-02 | BR-40, AC-NF | Mode mock = API | Respons identik setelah normalisasi | Lulus [C4] 20/20 & 14/14 | PASS | `client/tests/step-6.11/parity.diff.mjs`, `materialCostParity.diff.mjs` |
+
+### 10.3 E2E & visual [C5] (lebar 360, 768, 1024, 1440, 1920 px)
+
+| Uji | Mode | Hasil |
+|---|---|---|
+| `client/tests/step-6.11/materialCost.e2e.mjs` (baru, CP5) — bagian Kebutuhan & Estimasi Biaya Bahan Harian | mock / API | **5 × 25/25** / **5 × 29/29** |
+| `client/tests/step-6.11/func.e2e.mjs` — tab Penjualan CR-05 (CP2) | mock / API | **5 × 32/32** / **5 × 33/33** |
+| `client/tests/step-6.10/operations.e2e.mjs` — tab Operasional CR-04c (regresi, termasuk ekspor Excel/PDF) | mock / API | **5 × 20/20** / **5 × 20/20** |
+| `client/tests/step-6.10/visual.e2e.mjs` — visual CR-04c (10 lebar 360 – 1920) | mock | 50 pemeriksaan, **0 masalah tata letak** |
+| `client/tests/step-5.8/func.e2e.mjs` / `visual.e2e.mjs` — AD-08 Step 5.8 (regresi) | mock | **67/67** / **0 masalah tata letak** |
+
+`materialCost.e2e.mjs` memeriksa: Staf ditolak; bagian tampil paling bawah setelah seluruh bagian CR-04c; keterangan wajib;
+default hari ini WIB & maksimal hari ini + 29; input berlabel; 1 kg × Rp 1.500,55 = Rp 1.500,55 + nomor PO; bahan tanpa harga
+"Belum dapat dihitung" tanpa angka pengganti; total = respons; penanda "Belum lengkap"; WO "Resep saat ini"; produk tanpa
+komposisi; ganti periode tab tidak mengubah tanggal bagian; ekspor PDF tanpa bagian CR-05; "Kembali ke hari ini"; tanggal
+tanpa WO → empty state; mode API: skeleton, error state + "Coba lagi"; tanpa overflow horizontal, tabel dalam area gulir,
+area sentuh ≥ 44 px; pembersihan data uji (WO dibatalkan, resep dikembalikan). Data uji dibuat lewat `services/` di
+localStorage (mock) atau database harness (API). Screenshot disimpan di luar repository (folder sementara sesi uji).
+
+**Pengecualian cakupan CP5 — tidak dijalankan ulang:** e2e browser regresi Step 6.7 – 6.9 (`client/tests/step-6.7/`,
+`step-6.8/`, `step-6.9/`), padahal termasuk cakupan CP5 di ROADMAP. Untuk AD-07, AD-12, AD-13 hanya tersedia paritas mock = API
+6.8 (111/111) & 6.9 (83/83) [C4] dan fakta bahwa CR-05 tidak mengubah file halaman/komponen tersebut; ini **bukan** pengganti
+e2e browser, dan cakupan CP5 belum seluruhnya dijalankan.
+
+### 10.4 Kegagalan & selisih yang diketahui (bukan regresi CR-05, tidak diperbaiki)
+
+| Temuan | Sumber | Penjelasan |
+|---|---|---|
+| IT-27 (suite 27) — 4 × P2028 | [C2], [C3] | Kegagalan **baseline** yang terbukti identik pada `main` dan CR-05 di lingkungan Windows yang sama (pool transaksi Prisma 4 koneksi, `maxWait` 2000 ms). Tetap tercatat sebagai FAIL, tidak disamarkan sebagai PASS. Pada [R5] (Linux WSL) IT-27 lulus |
+| Suite 13 M8, M9a, M9b, M10b, M10c; suite 14 P9 | [C2] | **Keterbatasan pengujian Windows:** uji mengirim SIGTERM ke proses Node anak; pada Node Windows native sinyal tidak diteruskan ke handler. [R5] (Linux WSL) lulus |
+| Suite 14 P1b | [C2] | **Baseline bergantung jam** yang sudah tercatat (bagian 7, [R5]): run setelah 17.00 WIB |
+| Paritas 6.10: 3 selisih ("koreksi pengeluaran (M2 2 → 1,5)", "selesai hasil 5", "koreksi hasil 5 → 7") | [C4] | **Artefak penomoran ID** pada normalisasi skrip uji `client/tests/step-6.10/` (ID koreksi berbagi ruang label `I`); isi respons identik setelah label dipetakan ulang. Skrip dari commit CR-04c `8010438`, tidak diubah |
+| Lint warning `KEYS` tidak dipakai | [C1] | File uji CP3, bukan kode aplikasi; dibiarkan sampai ada izin |

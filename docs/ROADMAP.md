@@ -1882,7 +1882,10 @@ CR-02) tidak berubah.
 ### Step 6.11 — Laporan Penjualan Owner & Estimasi Biaya Bahan Harian (CR-05)
 
 - Status: **CP0 selesai** (commit `345b0ab`). **CP1 selesai** (commit `64eb3ca`). **CP2 selesai** (commit `59dc553`).
-  **CP3 selesai** (18 Des 2026; keputusan & catatan CP3 di bawah). CP4 – CP5 **belum dimulai dan belum diizinkan.** Branch kerja
+  **CP3 selesai** (commit `7a7292d`; keputusan & catatan CP3 di bawah). **CP4 selesai** (commit `875d20f`). **CP5 pengujian
+  dijalankan dengan pengecualian** (18 Des 2026; catatan CP5 di bawah): **e2e browser regresi Step 6.7 – 6.9 tidak dijalankan
+  ulang** (hanya paritas 6.8/6.9 yang lulus), sehingga cakupan CP5 belum seluruhnya dijalankan; dokumentasi CP5 menunggu
+  review Pemilik Project, belum di-commit. Branch kerja
   `feat/cr-05-owner-reports-material-costs`. Dikerjakan setelah Step 7 & 8 (PR #40) dan #41; ditempatkan di sini karena
   memperluas laporan Step 6.4.7/6.10.
 - Ruang lingkup (hanya empat kebutuhan dosen; keputusan final F-01 – F-08): FR-48 – FR-50, BR-37 – BR-40, AC-48.1 – AC-50.4
@@ -1913,9 +1916,9 @@ CR-02) tidak berubah.
 | CP0 | Dokumen CR-05 v1.2 + rekaman v1.2; SPEC bagian 2, 3, 5, 6, 7, 10, 12/15 (catatan), 16; AGENTS.md §1; Step ini | Tidak |
 | CP1 | Backend & mock laporan penjualan: aturan murni filter jenis cake (satu fungsi untuk pilih & ketik), persentase metode bayar (jumlah transaksi) & pickup/delivery; perluasan aditif `GET /api/admin/reports/sales` + validator `category_id`, `q`; unit test & paritas | Tidak — **selesai** (`64eb3ca`) |
 | CP2 | UI tab Penjualan: komponen filter jenis cake (dropdown + kotak ketik + Reset + keterangan cakupan), best seller terfilter, persentase metode (OVO terlihat), kartu pickup & delivery | Tidak — **selesai** (`59dc553`) |
-| CP3 | Backend & mock biaya bahan harian: aturan murni BR-39 & `GET /api/admin/reports/material-costs?date=`; unit test & paritas | Tidak — **selesai** |
-| CP4 | UI bagian Kebutuhan & Estimasi Biaya Bahan Harian di tab Operasional (pemilih tanggal sendiri; bagian CR-04c tidak diubah) | Tidak |
-| CP5 | Uji penuh: server `npm test`, client `test:unit` & Vitest, harness MySQL (IT-39 – IT-42), paritas mock = API, e2e & visual 360 – 1920 px; regresi Step 5.8 & 6.7 – 6.10 (termasuk IT-29 & AC-47.x); `docs/TEST_CASES.md`; status AC di SPEC bagian 16 | Tidak (database uji saja) |
+| CP3 | Backend & mock biaya bahan harian: aturan murni BR-39 & `GET /api/admin/reports/material-costs?date=`; unit test & paritas | Tidak — **selesai** (`7a7292d`) |
+| CP4 | UI bagian Kebutuhan & Estimasi Biaya Bahan Harian di tab Operasional (pemilih tanggal sendiri; bagian CR-04c tidak diubah) | Tidak — **selesai** (`875d20f`) |
+| CP5 | Uji penuh: server `npm test`, client `test:unit` & Vitest, harness MySQL (IT-39 – IT-42), paritas mock = API, e2e & visual 360 – 1920 px; regresi Step 5.8 & 6.7 – 6.10 (termasuk IT-29 & AC-47.x); `docs/TEST_CASES.md`; status AC di SPEC bagian 16 | Tidak (database uji saja) — **dijalankan dengan pengecualian:** e2e browser Step 6.7 – 6.9 tidak dijalankan ulang (paritas 6.8/6.9 lulus); dokumentasi menunggu review |
 
 Prompt per CP (setelah izin):
 
@@ -1995,6 +1998,48 @@ kalender FR-40 — dikunci dengan uji batas, tanpa perubahan kode. Keterbatasan:
 jalur harga di MySQL nyata dan uji integrasi **IT-41/IT-42 menunggu CP5** (harness `tests-mysql`, database uji terisolasi);
 mock memakai jam perangkat (hasil identik di perangkat WIB); `MILLI_PRECISION_LOST` tidak tercapai lewat HTTP karena batas 422
 diperiksa lebih dulu (diuji di tingkat aturan).
+
+Catatan CP4 (18 Des 2026, commit `875d20f`): hanya frontend. Komponen baru `MaterialCostSection.jsx` (judul "Kebutuhan &
+Estimasi Biaya Bahan Harian", pemilih tanggal sendiri — default hari ini WIB, maks. hari ini + 29, tombol "Kembali ke hari
+ini" —, keterangan wajib, skeleton, error state + "Coba lagi", empty state "Tidak ada Work Order pada tanggal tersebut.",
+total + penanda "Belum lengkap"), `MaterialCostTable.jsx` (per bahan: kebutuhan, harga satuan, sumber harga = nomor PO &
+tanggal pesan, biaya atau "Belum dapat dihitung"), `MaterialCostWorkOrders.jsx` (WO yang dihitung, sumber resep, produk tanpa
+komposisi); tambahan aditif `constants/report.js` dan satu baris `LaporanPage.jsx` (bagian tampil di bawah seluruh bagian
+CR-04c pada tab Operasional). Uji baru `client/tests/vitest/materialCostUi.test.mjs`. Bagian CR-04c, `/reports/operations`,
+ekspor Excel/PDF, backend, schema, migrasi, seed, dan `.env` tidak berubah. Uji akhir di CP5.
+
+Catatan CP5 (18 Des 2026; pengujian akhir pada `875d20f`; rincian & kode bukti [C1] – [C5] di `docs/TEST_CASES.md` bagian 10;
+status AC di `docs/SPEC.md` bagian 16). Seluruh run di Windows 11 (Git Bash, Node v24.11.0). Database pengembangan
+`127.0.0.1:3308` tidak dipakai untuk penulisan (`CHECKSUM TABLE` 45/45 identik sebelum & sesudah setiap tahap); seluruh uji
+tulis memakai database uji terisolasi `127.0.0.1:33306/ovenco_c4_test`. Dua file uji baru (belum di-commit):
+`server/tests-mysql/28-cr05-owner-reports.it.test.js` (IT-39 – IT-42, 8 test) dan `client/tests/step-6.11/materialCost.e2e.mjs`
+(e2e bagian CP4). Kode aplikasi, schema, migrasi, seed, `package.json`, dan `.env` tidak berubah; Playwright hanya dipasang
+sementara di luar repository.
+- **Pengecualian cakupan CP5:** e2e browser regresi Step 6.7 (`client/tests/step-6.7/`), 6.8 (`step-6.8/`), dan 6.9
+  (`step-6.9/`) — bagian dari baris CP5 di tabel atas — **tidak dijalankan ulang** di CP5. Yang tersedia untuk area tersebut
+  hanya paritas mock = API 6.8 (111/111) dan 6.9 (83/83) serta fakta bahwa CR-05 tidak mengubah file AD-07, AD-12, AD-13. Status
+  CP5 karenanya **tidak** berarti seluruh cakupan pengujian telah dijalankan.
+- **Tanpa database & build:** server 827/827, client `test:unit` 345/345, Vitest 72/72 (11 file), lint 0 error / 3 warning
+  (2 lama `Toast.jsx`; 1 variabel `KEYS` tidak dipakai di `client/tests/step-6.11/materialCostParity.diff.mjs:57`, file uji CP3 —
+  belum diperbaiki), build lulus, `db:check-spec` lulus.
+- **Harness MySQL penuh** (`npm run test:mysql`, `C4_KEEP_CONTAINER=1`): 28 suite, 191 test, **183 PASS, 8 FAIL** — harness
+  **tidak** dinyatakan lulus. Suite 28 (CR-05) **8/8 PASS**. Kegagalan di luar CR-05: **IT-27** (suite 27, 4 × P2028) —
+  kegagalan baseline yang terbukti identik pada `main` (`45bd733`) dan CR-05 (`875d20f`): 4 run harness baru `C4_ONLY=27-`
+  bergantian, semuanya 6/7, 26/30 penulisan berhasil, 0 deadlock, 0 lock timeout (kontensi pool transaksi Prisma 4 koneksi,
+  `maxWait` 2000 ms, di Windows); **suite 13 M8, M9a, M9b, M10b, M10c dan suite 14 P9** — keterbatasan pengujian Windows (SIGTERM
+  ke proses Node anak tidak sampai ke handler; lulus di Linux WSL pada Step 7 [R5]); **suite 14 P1b** — baseline bergantung jam
+  (run setelah 17.00 WIB). InnoDB 0 deadlock, 11 lock timeout (suite 05/07, sama dengan [R5]). Tidak ada yang diperbaiki.
+- **Paritas mock = API** (server API uji `127.0.0.1:4000` → database harness): CR-05 penjualan 20/20, biaya bahan 14/14;
+  regresi 6.8 111/111, 6.9 83/83, 6.10 26/29 — tiga selisih ("koreksi pengeluaran (M2 2 → 1,5)", "selesai hasil 5", "koreksi
+  hasil 5 → 7") hanyalah artefak penomoran ID pada normalisasi skrip uji 6.10 (dari `8010438`); setelah label dipetakan ulang
+  29/29 identik. Skrip tidak diubah.
+- **E2E & visual** (360, 768, 1024, 1440, 1920 px; mock `:5173` & API `:5174`): bagian Kebutuhan & Estimasi Biaya Bahan Harian
+  mock 5 × 25/25, API 5 × 29/29; tab Penjualan CR-05 mock 5 × 32/32, API 5 × 33/33; tab Operasional CR-04c (regresi, termasuk
+  ekspor Excel/PDF) 10 × 20/20; visual CR-04c 50 pemeriksaan (10 lebar) 0 masalah; Step 5.8 func 67/67 & visual 0 masalah;
+  0 error konsol/halaman. E2E browser Step 6.7 – 6.9 tidak dijalankan ulang (paritas 6.8/6.9 lulus; CR-05 tidak mengubah
+  file AD-07, AD-12, AD-13, AD-02).
+- **Status AC:** AC-48.1 – AC-50.4 **PASS**; AC-NF **PASS dengan catatan** (tanpa aksi pemicu toast di bagian baru; e2e
+  6.7 – 6.9 tidak dijalankan ulang). Status AC-47.x (Step 6.10) tidak diubah.
 
 ---
 

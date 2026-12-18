@@ -79,7 +79,8 @@ FR-41 – FR-44 disetujui Pemilik Project 12 Nov 2026 (CR-04a, bagian 13); imple
 FR-45 – FR-46 berlaku sejak tahap CR-04b dimulai (Step 6.9; keputusan desain K09 – K14, K25 disetujui 12 Nov 2026;
 izin mulai tahap oleh Pemilik Project setelah CR-04a selesai, bagian 14). FR-47 berlaku sejak tahap CR-04c (Step 6.10; bagian 15).
 FR-48 – FR-50 ditetapkan oleh CR-05 (bagian 16; Step 6.11); implementasi hanya per CP yang diizinkan Pemilik Project — saat ini
-**CP0 – CP3 selesai**; CP4 – CP5 belum dikerjakan.
+**CP0 – CP4 selesai**; CP5 pengujian dijalankan dengan pengecualian (e2e browser Step 6.7 – 6.9 tidak dijalankan ulang),
+dokumentasi menunggu review (status AC di bagian 16).
 
 ## 4. Status Pesanan
 
@@ -893,9 +894,11 @@ Yang TIDAK berubah oleh CR-04c: tab Penjualan AD-08 & `/reports/sales`, Dashboar
 - Dokumen sumber: `docs/change-requests/CR-05_Laporan_Owner_Biaya_Bahan.md` (versi 1.2, normatif) dan rekaman
   `docs/change-requests/CR-05_Persetujuan_Pemilik_Project.md` (versi 1.2). Versi 1.0 (tabel harga bahan, CSV, produk terendah,
   filter tipe, laporan mingguan/bulanan) **dicabut**; pertanyaan terbuka versi 1.1 **seluruhnya dijawab** oleh F-01 – F-08.
-- Implementasi: Step 6.11 di `docs/ROADMAP.md` (CP0 – CP5), hanya per CP yang diizinkan. Status: **CP0 – CP3 selesai**;
-  CP4 – CP5 belum dikerjakan. Skema & database tidak berubah. Status AC-48.x – AC-50.x belum ditetapkan PASS: uji akhir
-  (harness MySQL IT-39 – IT-42, termasuk jalur harga PO di MySQL, dan AC-NF penuh) menunggu CP5. Keputusan & kontrak CP3
+- Implementasi: Step 6.11 di `docs/ROADMAP.md` (CP0 – CP5), hanya per CP yang diizinkan. Status: **CP0 – CP4 selesai**
+  (CP4 commit `875d20f`); **CP5 pengujian dijalankan 18 Des 2026 dengan pengecualian**: e2e browser regresi Step 6.7 – 6.9
+  **tidak dijalankan ulang** (hanya paritas mock = API 6.8 & 6.9 yang lulus), sehingga cakupan CP5 belum seluruhnya
+  dijalankan; dokumentasi CP5 menunggu review Pemilik Project (belum di-commit). Skema & database tidak berubah. Status
+  AC: lihat "Status acceptance criteria CR-05" di bawah; bukti uji `docs/TEST_CASES.md` bagian 10. Keputusan & kontrak CP3
   K3-01 – K3-05: rekaman persetujuan CR-05 bagian 3a.
 
 Lingkup CR-05 hanya empat kebutuhan dosen:
@@ -963,6 +966,27 @@ dengan pemilih tanggal sendiri. Tanpa endpoint tulis. Mode mock memakai aturan m
 - AC-NF Mode mock = API; 360 – 1920 px tanpa overflow; skeleton, empty state, toast; AD-02, AD-07, AD-12, AD-13 tidak berubah.
 
 Uji integrasi usulan: IT-39 – IT-42 (dokumen CR bagian 9).
+
+Status acceptance criteria CR-05 (Step 6.11 CP5, 18 Des 2026, commit `875d20f` + file uji CP5 yang belum di-commit; bukti
+`docs/TEST_CASES.md` bagian 10, kode bukti [C1] – [C5]):
+
+| AC | Status | Bukti |
+|---|---|---|
+| AC-48.1 | **PASS** | IT-39 MySQL [C2]; e2e tab Penjualan mock & API, 5 lebar [C5] |
+| AC-48.2 | **PASS** | IT-39 (hanya `bestSellers` berubah, field lama tetap, IT-29) [C2]; suite 27 IT-29 lulus [C2]; regresi e2e Step 5.8 67/67 & visual [C5]; keterangan cakupan tampil [C5] |
+| AC-48.3 | **PASS** | IT-39 (`ROTI`, `  LaVa `: nama kategori & nama produk tanpa beda huruf) [C2] |
+| AC-49.1 | **PASS** | IT-40 (OVO 0 → 1, Σ = `kpi.transactions`, = SQL) [C2]; paritas 20/20 [C4]; e2e [C5] |
+| AC-49.2 | **PASS** | IT-40 [C2]; e2e [C5] |
+| AC-50.1 | **PASS** | IT-41 (snapshot vs resep saat ini, WO Dibatalkan tidak dihitung, = SQL) [C2]; e2e 1 kg & 4 kg [C5] |
+| AC-50.2 | **PASS** | IT-41 (PO Draft/Dibatalkan & PO D+1 tidak dipakai, tie `po_id`, sen, K3-03) [C2]; e2e Rp 1.500,55 + nomor PO [C5] |
+| AC-50.3 | **PASS** | IT-41 [C2]; e2e "Belum dapat dihitung" tanpa angka pengganti & "Belum lengkap" [C5] |
+| AC-50.4 | **PASS** | IT-42 (Owner saja, hanya membaca, `/reports/operations` identik) [C2]; e2e posisi bagian, ekspor PDF tanpa bagian CR-05 [C5]; regresi tab Operasional CR-04c termasuk ekspor Excel/PDF 10 × 20/20 & visual 0 masalah [C5] |
+| AC-NF | **PASS dengan catatan** | Mock = API: paritas 20/20 & 14/14 [C4], e2e kedua mode [C5]; 360 – 1920 px tanpa overflow; skeleton, empty state, error state + "Coba lagi" [C5]. Catatan: bagian CR-05 hanya membaca sehingga tidak ada aksi yang memicu toast (galat memakai error state); AD-02, AD-07, AD-12, AD-13 tidak diubah kode CR-05 dan paritas 6.8 111/111 & 6.9 83/83 lulus [C4], tetapi e2e browser Step 6.7 – 6.9 tidak dijalankan ulang |
+
+Harness MySQL penuh [C2] **tidak** dinyatakan lulus: 183/191, dengan 8 kegagalan di luar CR-05 — IT-27 (P2028, baseline
+yang terbukti identik pada `main` dan CR-05 di Windows [C3]), suite 13 M8/M9a/M9b/M10b/M10c & suite 14 P9 (SIGTERM, keterbatasan
+pengujian Windows), suite 14 P1b (baseline bergantung jam). Selisih paritas 6.10 (3 dari 29) adalah artefak penomoran ID pada
+skrip uji; setelah label dipetakan ulang 29/29 identik. Status AC-47.x (bagian 15) tidak diubah.
 
 ### Ketertelusuran CR-05
 
