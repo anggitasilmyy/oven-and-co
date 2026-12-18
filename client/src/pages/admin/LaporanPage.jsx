@@ -6,6 +6,8 @@
 // CR-05 · FR-48 · FR-49 (Step 6.11 CP2): filter jenis cake (?kategori=, ?cari=) hanya untuk Produk Terlaris lewat query kedua
 // (useReportCakeFilter); query utama & ekspor tetap tanpa filter; kriteria bertahan saat periode/tab berganti, tidak dikirim
 // ke /reports/operations.
+// CR-05 · FR-50 (Step 6.11 CP4): bagian Kebutuhan & Estimasi Biaya Bahan Harian di tab Operasional setelah bagian CR-04c —
+// query & pemilih tanggal sendiri (MaterialCostSection), tidak memakai periode dan tidak masuk ekspor.
 
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
@@ -18,6 +20,7 @@ import ReportPeriodFilter from '../../components/admin/ReportPeriodFilter';
 import ReportExportButtons from '../../components/admin/ReportExportButtons';
 import SalesReportBody from '../../components/admin/SalesReportBody';
 import OperationsReportBody from '../../components/admin/OperationsReportBody';
+import MaterialCostSection from '../../components/admin/MaterialCostSection';
 import useServiceQuery from '../../hooks/useServiceQuery';
 import useReportCakeFilter from '../../hooks/useReportCakeFilter';
 import { getSalesReport, getOperationsReport } from '../../services/reportService';
@@ -85,6 +88,7 @@ export default function LaporanPage() {
           </div>
         )}
         {isOps ? <OperationsReportBody data={data} loading={report.loading} /> : <SalesReportBody data={data} loading={report.loading} cakeFilter={cakeFilter} />}
+        {isOps && <MaterialCostSection />}
       </div>
       <Toast {...toast} onClose={hideToast} />
     </div>

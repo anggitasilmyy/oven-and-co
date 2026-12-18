@@ -83,6 +83,19 @@ export const MATERIAL_COST_PRICE_PO_STATUSES = Object.freeze(['dipesan', 'diteri
 export const MATERIAL_COST_RECIPE_SOURCE = Object.freeze({ SNAPSHOT: 'snapshot', CURRENT: 'current' });
 export const MATERIAL_COST_STATUS = Object.freeze({ DIHITUNG: 'dihitung', BELUM_DAPAT_DIHITUNG: 'belum_dapat_dihitung' });
 
+// CR-05 · FR-50 · AD-08 tab Operasional (Step 6.11 CP4) — teks UI bagian "Kebutuhan & Estimasi Biaya Bahan Harian". Keterangan
+// wajib disalin kata per kata dari dokumen CR-05 §5.5; label "Belum dapat dihitung", "Belum lengkap — …", "resep saat ini" (§5.5);
+// empty state tanggal tanpa WO (keputusan K3-04).
+export const MATERIAL_COST_TITLE = 'Kebutuhan & Estimasi Biaya Bahan Harian';
+export const MATERIAL_COST_NOTE = 'Estimasi kebutuhan dan biaya bahan untuk satu hari, dihitung dari Work Order tanggal ini '
+  + '(kecuali yang dibatalkan) dikali resep, dan harga satuan dari purchase order terakhir yang sudah dipesan sebelum atau pada '
+  + 'tanggal ini (PO Draft dan Dibatalkan tidak dipakai). Bahan tanpa harga pembelian ditandai belum dapat dihitung. Angka ini '
+  + 'estimasi, bukan HPP, biaya aktual, atau catatan keuangan.';
+export const MATERIAL_COST_INCOMPLETE_TEXT = 'Belum lengkap — ada bahan yang belum dapat dihitung';
+export const MATERIAL_COST_NO_WORK_ORDER_TEXT = 'Tidak ada Work Order pada tanggal tersebut.'; // rumusan K3-04 (rekaman persetujuan §3a)
+export const MATERIAL_COST_STATUS_LABEL = Object.freeze({ dihitung: 'Dihitung', belum_dapat_dihitung: 'Belum dapat dihitung' });
+export const MATERIAL_COST_RECIPE_SOURCE_LABEL = Object.freeze({ snapshot: 'Snapshot saat dimulai', current: 'Resep saat ini' });
+
 // CR-05 · FR-48 · FR-49 · AD-08 tab Penjualan (Step 6.11 CP2) — UI filter jenis cake & persentase. Kriteria filter disimpan
 // di URL (?kategori=, ?cari=; CR-05 §5.1); teks keterangan kata per kata dari dokumen CR-05 §5.1 – §5.4.
 export const REPORT_CAKE_FILTER_PARAM = Object.freeze({ CATEGORY: 'kategori', SEARCH: 'cari' });
