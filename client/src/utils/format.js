@@ -114,6 +114,17 @@ export function formatNumber(value) {
 }
 
 /**
+ * CR-05 · FR-49 — persentase 1 desimal dari backend (sudah dibulatkan; tidak dihitung ulang). null → "–" (total 0).
+ * Contoh: 12.5 → "12,5%", 0 → "0,0%"
+ * @param {number|null} value
+ * @returns {string}
+ */
+export function formatShare(value) {
+  if (value === null || value === undefined) return '–';
+  return `${Number(value).toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
+}
+
+/**
  * Format tanggal ringkas untuk tabel (Step 4 · AD-03).
  * Contoh: new Date('2026-10-13') → "Sel, 13 Okt"
  * @param {Date|string} date

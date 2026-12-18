@@ -73,3 +73,12 @@ export const REPORT_FILTER_ERROR_TEXT = Object.freeze({
   SEARCH_INVALID: 'Kata kunci tidak valid.',
   SEARCH_TOO_LONG: `Kata kunci maksimal ${REPORT_PRODUCT_SEARCH_MAX} karakter.`,
 });
+
+// CR-05 · FR-48 · FR-49 · AD-08 tab Penjualan (Step 6.11 CP2) — UI filter jenis cake & persentase. Kriteria filter disimpan
+// di URL (?kategori=, ?cari=; CR-05 §5.1); teks keterangan kata per kata dari dokumen CR-05 §5.1 – §5.4.
+export const REPORT_CAKE_FILTER_PARAM = Object.freeze({ CATEGORY: 'kategori', SEARCH: 'cari' });
+export const REPORT_CAKE_SEARCH_DEBOUNCE_MS = 300;
+export const REPORT_CAKE_FILTER_SCOPE_TEXT = 'Filter jenis cake hanya menyaring Produk Terlaris. Ringkasan, metode pembayaran, '
+  + 'pickup/delivery, dan transaksi tetap menghitung seluruh transaksi pada periode ini.';
+export const REPORT_CAKE_FILTER_EMPTY_TEXT = 'Belum ada penjualan untuk jenis cake ini pada periode ini.';
+export const REPORT_SHARE_ROUNDING_NOTE = 'Persentase dari jumlah transaksi; total bisa tidak tepat 100% karena pembulatan.';

@@ -1881,8 +1881,8 @@ CR-02) tidak berubah.
 
 ### Step 6.11 — Laporan Penjualan Owner & Estimasi Biaya Bahan Harian (CR-05)
 
-- Status: **CP0 selesai** (commit `345b0ab`). **CP1 selesai, menunggu review Pemilik Project.** CP2 – CP5 **belum
-  diizinkan.** Branch kerja
+- Status: **CP0 selesai** (commit `345b0ab`). **CP1 selesai** (commit `64eb3ca`). **CP2 selesai, menunggu review
+  Pemilik Project.** CP3 – CP5 **belum dimulai dan belum diizinkan.** Branch kerja
   `feat/cr-05-owner-reports-material-costs`. Dikerjakan setelah Step 7 & 8 (PR #40) dan #41; ditempatkan di sini karena
   memperluas laporan Step 6.4.7/6.10.
 - Ruang lingkup (hanya empat kebutuhan dosen; keputusan final F-01 – F-08): FR-48 – FR-50, BR-37 – BR-40, AC-48.1 – AC-50.4
@@ -1911,8 +1911,8 @@ CR-02) tidak berubah.
 | CP | Isi | Ubah DB? |
 |---|---|---|
 | CP0 | Dokumen CR-05 v1.2 + rekaman v1.2; SPEC bagian 2, 3, 5, 6, 7, 10, 12/15 (catatan), 16; AGENTS.md §1; Step ini | Tidak |
-| CP1 | Backend & mock laporan penjualan: aturan murni filter jenis cake (satu fungsi untuk pilih & ketik), persentase metode bayar (jumlah transaksi) & pickup/delivery; perluasan aditif `GET /api/admin/reports/sales` + validator `category_id`, `q`; unit test & paritas | Tidak — **selesai, menunggu review** |
-| CP2 | UI tab Penjualan: komponen filter jenis cake (dropdown + kotak ketik + Reset + keterangan cakupan), best seller terfilter, persentase metode (OVO terlihat), kartu pickup & delivery | Tidak |
+| CP1 | Backend & mock laporan penjualan: aturan murni filter jenis cake (satu fungsi untuk pilih & ketik), persentase metode bayar (jumlah transaksi) & pickup/delivery; perluasan aditif `GET /api/admin/reports/sales` + validator `category_id`, `q`; unit test & paritas | Tidak — **selesai** (`64eb3ca`) |
+| CP2 | UI tab Penjualan: komponen filter jenis cake (dropdown + kotak ketik + Reset + keterangan cakupan), best seller terfilter, persentase metode (OVO terlihat), kartu pickup & delivery | Tidak — **selesai, menunggu review** |
 | CP3 | Backend & mock biaya bahan harian: aturan murni BR-39 & `GET /api/admin/reports/material-costs?date=`; unit test & paritas | Tidak |
 | CP4 | UI bagian Kebutuhan & Estimasi Biaya Bahan Harian di tab Operasional (pemilih tanggal sendiri; bagian CR-04c tidak diubah) | Tidak |
 | CP5 | Uji penuh: server `npm test`, client `test:unit` & Vitest, harness MySQL (IT-39 – IT-42), paritas mock = API, e2e & visual 360 – 1920 px; regresi Step 5.8 & 6.7 – 6.10 (termasuk IT-29 & AC-47.x); `docs/TEST_CASES.md`; status AC di SPEC bagian 16 | Tidak (database uji saja) |
@@ -1942,6 +1942,20 @@ paritas GET-only `client/tests/step-6.11/parity.diff.mjs` mock = API 20/20
 (server lokal sementara, `AUTO_CANCEL_ENABLED=false`; checksum 45 tabel MySQL identik sebelum & sesudah). Temuan lama (bukan
 CR-05, tidak diubah): mock laporan penjualan Step 5.8 menolak tamu/Staf tanpa status 401/403 & dengan pesan berbeda dari API.
 E2E Step 5.8 (Playwright) dijalankan di CP5.
+
+Catatan CP2 (18 Des 2026): hanya frontend. Tab Penjualan AD-08 memakai **dua query**: query utama `getSalesReport(periode)`
+tanpa filter untuk KPI, grafik, metode pembayaran, pickup/delivery, transaksi, dan ekspor Excel/PDF (isi file tidak berubah,
+F-05); query kedua dengan `category_id`/`q` hanya saat filter aktif, khusus `bestSellers` & `productFilter`
+(`hooks/useReportCakeFilter.js`). Komponen baru `ReportCakeFilter` (dropdown kategori dari `GET /api/categories` + kotak
+ketik + Reset + keterangan cakupan F-04), `ReportBestSellersPanel` (empty state CR-05 §5.2, error 400 hanya di panel),
+`FulfillmentShareCards` (panel Pickup & Delivery dari `fulfillmentShares`); `PaymentMethodDonut` prop opsional `shares`
+(semua metode termasuk OVO 0 + persentase jumlah transaksi; tanpa prop tampilan lama). Kriteria di URL (`?kategori=`,
+`?cari=`, ketik ditunda 300 ms) bertahan saat refresh, ganti periode, dan ganti tab; tidak dikirim ke `/reports/operations`;
+perubahan URL dari luar (menu sidebar) menyinkronkan kotak cari. Backend, database, CR-03/CR-04, dan Dashboard AD-02 tidak
+diubah. Uji: client `test:unit` 341/341 (baru `tests/unit/salesReportFilterUi.test.mjs` 9/9), Vitest 60/60, lint 0 error,
+build lulus; e2e `client/tests/step-6.11/func.e2e.mjs` mode mock 32/32 (360 – 1920 px) & mode API 33/33 (360/768/1024/1440 px;
+server lokal sementara, `AUTO_CANCEL_ENABLED=false`, SELECT setelah uji: tanpa baris riwayat status/notifikasi/poin/audit
+baru); regresi e2e Step 5.8 67/67 dan Step 6.10 Operasional 20/20 (mode mock), visual Step 5.8 & 6.10 tanpa masalah tata letak.
 
 ---
 
