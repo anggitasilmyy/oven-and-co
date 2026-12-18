@@ -44,6 +44,28 @@ export function clampQuantity(quantity, max) {
   return Math.min(Math.max(1, Math.floor(Number(quantity) || 1)), max);
 }
 
+/** Kode hasil parseQuantityInput (pesan UI dipetakan di components/ui/QuantityStepper) */
+export const QUANTITY_INPUT_ERROR = Object.freeze({
+  EMPTY: 'empty', NOT_INTEGER: 'not_integer', BELOW_MIN: 'below_min', ABOVE_MAX: 'above_max',
+});
+
+/**
+ * FR-08 · FR-11 — jumlah yang diketik pelanggan. Hanya angka 0–9 (tanpa tanda minus, koma, titik, atau eksponen);
+ * hasil harus bilangan bulat min ≤ n ≤ max. Nilai tidak sah TIDAK boleh disimpan (caller hanya menyimpan bila ok).
+ * @param {string} raw — isi input apa adanya
+ * @param {{min?: number, max: number}} limits
+ * @returns {{ok: true, value: number} | {ok: false, error: string}}
+ */
+export function parseQuantityInput(raw, { min = 1, max }) {
+  const text = String(raw ?? '').trim();
+  if (text === '') return { ok: false, error: QUANTITY_INPUT_ERROR.EMPTY };
+  if (!/^\d+$/.test(text)) return { ok: false, error: QUANTITY_INPUT_ERROR.NOT_INTEGER };
+  const value = Number(text);
+  if (value < min) return { ok: false, error: QUANTITY_INPUT_ERROR.BELOW_MIN };
+  if (value > max) return { ok: false, error: QUANTITY_INPUT_ERROR.ABOVE_MAX };
+  return { ok: true, value };
+}
+
 // ── Step 5.7 · FR-32 · UC-24 · AD-07 — stok harian & bahan baku (validation rule Stok: tidak boleh negatif) ──
 
 /**
