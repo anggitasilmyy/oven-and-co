@@ -201,9 +201,9 @@ await p.getByRole('button', { name: 'Simpan akun' }).click(); await wait(300);
 check('Email staf ganda ditolak', (await p.locator('#account-email-error').innerText()).includes('sudah terdaftar'));
 await p.fill('#account-email', 'dewi@oven.co'); await p.getByRole('button', { name: 'Simpan akun' }).click(); await wait(900);
 check('Akun Dewi Staf ditambahkan', (await toastText()).includes('Akun Staf Dewi Staf ditambahkan'));
-await p.getByRole('button', { name: 'Nonaktifkan akun Budi Staf' }).click(); await wait(300);
+await p.getByRole('button', { name: 'Nonaktifkan akun Ember Staf' }).click(); await wait(300);
 await p.getByRole('dialog').getByRole('button', { name: 'Nonaktifkan' }).click(); await wait(800);
-check('Budi Staf dinonaktifkan', (await toastText()).includes('Budi Staf dinonaktifkan'));
+check('Ember Staf dinonaktifkan', (await toastText()).includes('Ember Staf dinonaktifkan'));
 
 await loginAdmin('staf@demo.com');
 // Step 6.6 (CP2d): akun nonaktif memakai pesan login gagal yang sama dengan API (tidak membuka status akun)

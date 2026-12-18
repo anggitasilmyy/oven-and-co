@@ -55,4 +55,4 @@ Akun: Owner `owner@demo.com`, Staf `staf@demo.com`, Pelanggan `pelanggan@demo.co
 | FR-36 | Jumat → Tutup → Simpan jam | Checkout hari Jumat: "Toko tutup pada tanggal ini. Pilih tanggal lain" |
 | BR-05 | Matikan semua metode online | Metode online terakhir ditolak: "Minimal satu metode bayar online harus aktif" |
 | FR-36 | Tambah Akun Staf baru → login dengannya | Masuk & landing Pesanan |
-| FR-36 | Nonaktifkan Budi Staf → login staf@demo.com | "Akun tidak aktif. Hubungi toko." |
+| FR-36 | Nonaktifkan Ember Staf → login staf@demo.com | "Akun tidak aktif. Hubungi toko." |
