@@ -9,8 +9,10 @@ import { buildOperationsReportForFilter } from './mock/operationsReport';
 import { ROLES } from '../constants/roles';
 
 /**
- * @param {{period, from?, to?}} filter — periode (constants/report.js); from/to untuk rentang khusus
- * @returns {Promise<{todayKey, period, from, to, kpi, daily, bestSellers, paymentMethods, transactions}>}
+ * @param {{period, from?, to?, category_id?, q?}} filter — periode (constants/report.js); from/to untuk rentang khusus;
+ *   CR-05 · FR-48: category_id (dropdown kategori) & q (ketik nama produk/jenis cake) opsional — hanya menyaring bestSellers
+ * @returns {Promise<{todayKey, period, from, to, kpi, daily, bestSellers, paymentMethods, transactions,
+ *   productFilter, paymentMethodShares, fulfillmentShares}>} field CR-05 (FR-49) aditif
  */
 export function getSalesReport(filter) {
   const query = new URLSearchParams(Object.entries(filter).filter(([, v]) => v)).toString();

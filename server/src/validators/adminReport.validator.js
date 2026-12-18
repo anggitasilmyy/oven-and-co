@@ -5,8 +5,9 @@
 // Berbeda dari mock: periode tidak dikenal → 400 (mock diam-diam memakai mingguan). Tanpa periode → mingguan
 // (default halaman AD-08). from/to diabaikan untuk periode selain rentang (sama dengan mock).
 
-const { z, parseOrThrow } = require('./zodHelpers');
+const { z, parseOrThrow, createError } = require('./zodHelpers');
 const { REPORT_PERIOD } = require('../utils/businessConstants');
+const { parseProductFilter } = require('../services/salesInsightRules.service');
 
 const DATE_PARAM_MAX = 10; // "YYYY-MM-DD"
 
@@ -28,6 +29,20 @@ function validateReportQuery(query) {
   return parseOrThrow(reportQuerySchema, query ?? {});
 }
 
+/**
+ * CR-05 · FR-48 · BR-37 — query GET /api/admin/reports/sales: periode (validateReportQuery apa adanya) + filter jenis cake
+ * opsional `category_id` & `q` (aturan & pesan sama dengan mock: salesInsightRules.parseProductFilter). Khusus /sales —
+ * /operations (CR-04c) tetap memakai validateReportQuery.
+ * @returns {{period: string, from?: string, to?: string, category_id: number|null, q: string|null}}
+ */
+function validateSalesReportQuery(query) {
+  const base = validateReportQuery(query);
+  const filter = parseProductFilter(query ?? {});
+  if (filter.error) throw createError(filter.error, 400);
+  return { ...base, category_id: filter.categoryId, q: filter.query };
+}
+
 module.exports = {
   validateReportQuery,
+  validateSalesReportQuery,
 };

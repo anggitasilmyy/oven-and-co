@@ -416,6 +416,16 @@ const REPORT_MOVEMENT_TYPES = Object.freeze(['saldo_awal', 'stok_masuk', 'pembal
   'penerimaan', 'pembalik_penerimaan', 'koreksi_penerimaan', 'pengeluaran_produksi', 'pembalik_pengeluaran', 'koreksi_pengeluaran']);
 const REPORT_ISSUE_MOVEMENT_TYPES = Object.freeze(['pengeluaran_produksi', 'pembalik_pengeluaran', 'koreksi_pengeluaran']);
 const REPORT_RECEIPT_MOVEMENT_TYPES = Object.freeze(['penerimaan', 'pembalik_penerimaan', 'koreksi_penerimaan']);
+// CR-05 · FR-48 · BR-37 · AD-08 tab Penjualan — filter jenis cake (client constants/report.js). `q` 1 – 50 karakter setelah
+// trim (kosong = tanpa filter); `category_id` = ID kategori yang ada. Persentase 1 desimal, setengah menjauhi nol.
+const REPORT_PRODUCT_SEARCH_MAX = 50;
+const REPORT_CATEGORY_ID_MAX = 2147483647; // categories.category_id INT
+const REPORT_FILTER_ERROR_TEXT = Object.freeze({
+  CATEGORY_INVALID: 'Kategori tidak valid.',
+  CATEGORY_NOT_FOUND: 'Kategori tidak ditemukan.',
+  SEARCH_INVALID: 'Kata kunci tidak valid.',
+  SEARCH_TOO_LONG: `Kata kunci maksimal ${REPORT_PRODUCT_SEARCH_MAX} karakter.`,
+});
 
 // Step 6.4.8 · FR-35 · AD-10 Pelanggan & Ulasan (client constants/adminCustomer.js). Asumsi prototype: balasan admin
 // maks. 500 karakter (reviews.admin_reply bertipe TEXT); filter rating 'semua' atau bintang tepat 1–5.
@@ -619,6 +629,9 @@ module.exports = {
   REPORT_MOVEMENT_TYPES,
   REPORT_ISSUE_MOVEMENT_TYPES,
   REPORT_RECEIPT_MOVEMENT_TYPES,
+  REPORT_PRODUCT_SEARCH_MAX,
+  REPORT_CATEGORY_ID_MAX,
+  REPORT_FILTER_ERROR_TEXT,
   ADMIN_REPLY_MAX,
   ADMIN_REVIEW_RATING_ALL,
   DISCOUNT_TYPE,

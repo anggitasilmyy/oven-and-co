@@ -62,3 +62,14 @@ export const REPORT_MOVEMENT_TYPES = Object.freeze(['saldo_awal', 'stok_masuk', 
 export const REPORT_ISSUE_MOVEMENT_TYPES = Object.freeze(['pengeluaran_produksi', 'pembalik_pengeluaran', 'koreksi_pengeluaran']);
 export const REPORT_RECEIPT_MOVEMENT_TYPES = Object.freeze(['penerimaan', 'pembalik_penerimaan', 'koreksi_penerimaan']);
 export const OPERATIONS_FILE_PREFIX = 'laporan-operasional-oven-and-co';
+
+// CR-05 · FR-48 · BR-37 · AD-08 tab Penjualan — filter jenis cake; nilai sama dengan server utils/businessConstants.js
+// (uji silang tests/vitest/salesInsight.test.mjs)
+export const REPORT_PRODUCT_SEARCH_MAX = 50;
+export const REPORT_CATEGORY_ID_MAX = 2147483647;
+export const REPORT_FILTER_ERROR_TEXT = Object.freeze({
+  CATEGORY_INVALID: 'Kategori tidak valid.',
+  CATEGORY_NOT_FOUND: 'Kategori tidak ditemukan.',
+  SEARCH_INVALID: 'Kata kunci tidak valid.',
+  SEARCH_TOO_LONG: `Kata kunci maksimal ${REPORT_PRODUCT_SEARCH_MAX} karakter.`,
+});

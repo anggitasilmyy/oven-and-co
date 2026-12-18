@@ -1881,7 +1881,8 @@ CR-02) tidak berubah.
 
 ### Step 6.11 — Laporan Penjualan Owner & Estimasi Biaya Bahan Harian (CR-05)
 
-- Status: **CP0 (dokumentasi) selesai, menunggu pemeriksaan Pemilik Project.** CP1 – CP5 **belum diizinkan.** Branch kerja
+- Status: **CP0 selesai** (commit `345b0ab`). **CP1 selesai, menunggu review Pemilik Project.** CP2 – CP5 **belum
+  diizinkan.** Branch kerja
   `feat/cr-05-owner-reports-material-costs`. Dikerjakan setelah Step 7 & 8 (PR #40) dan #41; ditempatkan di sini karena
   memperluas laporan Step 6.4.7/6.10.
 - Ruang lingkup (hanya empat kebutuhan dosen; keputusan final F-01 – F-08): FR-48 – FR-50, BR-37 – BR-40, AC-48.1 – AC-50.4
@@ -1910,7 +1911,7 @@ CR-02) tidak berubah.
 | CP | Isi | Ubah DB? |
 |---|---|---|
 | CP0 | Dokumen CR-05 v1.2 + rekaman v1.2; SPEC bagian 2, 3, 5, 6, 7, 10, 12/15 (catatan), 16; AGENTS.md §1; Step ini | Tidak |
-| CP1 | Backend & mock laporan penjualan: aturan murni filter jenis cake (satu fungsi untuk pilih & ketik), persentase metode bayar (jumlah transaksi) & pickup/delivery; perluasan aditif `GET /api/admin/reports/sales` + validator `category_id`, `q`; unit test & paritas | Tidak |
+| CP1 | Backend & mock laporan penjualan: aturan murni filter jenis cake (satu fungsi untuk pilih & ketik), persentase metode bayar (jumlah transaksi) & pickup/delivery; perluasan aditif `GET /api/admin/reports/sales` + validator `category_id`, `q`; unit test & paritas | Tidak — **selesai, menunggu review** |
 | CP2 | UI tab Penjualan: komponen filter jenis cake (dropdown + kotak ketik + Reset + keterangan cakupan), best seller terfilter, persentase metode (OVO terlihat), kartu pickup & delivery | Tidak |
 | CP3 | Backend & mock biaya bahan harian: aturan murni BR-39 & `GET /api/admin/reports/material-costs?date=`; unit test & paritas | Tidak |
 | CP4 | UI bagian Kebutuhan & Estimasi Biaya Bahan Harian di tab Operasional (pemilih tanggal sendiri; bagian CR-04c tidak diubah) | Tidak |
@@ -1927,6 +1928,20 @@ tunggu persetujuan, kerjakan hanya CP tersebut, jalankan uji terkait, lalu lapor
 Catatan CP0 (18 Des 2026): hanya dokumen yang berubah (`AGENTS.md`, `docs/SPEC.md`, `docs/ROADMAP.md`, dua berkas baru di
 `docs/change-requests/`). Versi 1.0 dokumen CR-05 (harga bahan manual, CSV, terendah, filter tipe, mingguan/bulanan) dicabut;
 versi 1.2 memuat keputusan final F-01 – F-08.
+
+Catatan CP1 (18 Des 2026): aturan murni baru `server/src/services/salesInsightRules.service.js` = port
+`client/src/utils/rules/salesInsight.js` (validasi filter, `matchesCakeFilter`, best seller terfilter — filter pada SEMUA item
+transaksi periode sebelum batas 5, persentase 1 desimal setengah menjauhi nol dari bilangan bulat, total 0 → `null`, semua
+metode `payment_methods` termasuk OVO 0, pickup/delivery dari `transactions` lengkap). `GET /api/admin/reports/sales` memakai
+validator baru `validateSalesReportQuery` (khusus `/sales`); field baru `productFilter`, `paymentMethodShares`,
+`fulfillmentShares`; filter hanya mengganti `bestSellers`. `buildSalesReport`, `getSalesOrders`, `validateReportQuery`, dan
+`/reports/operations` tidak diubah. Pada `server/tests/adminReportRoute.test.js`, satu-satunya assertion lama yang diperbarui
+adalah daftar key respons (ditambah tiga field baru); fixture bersama juga ditambah data kategori dan metode OVO.
+Uji: server 806/806, client `test:unit` 332/332, Vitest 60/60, lint 0 error, build lulus, `db:check-spec` lulus;
+paritas GET-only `client/tests/step-6.11/parity.diff.mjs` mock = API 20/20
+(server lokal sementara, `AUTO_CANCEL_ENABLED=false`; checksum 45 tabel MySQL identik sebelum & sesudah). Temuan lama (bukan
+CR-05, tidak diubah): mock laporan penjualan Step 5.8 menolak tamu/Staf tanpa status 401/403 & dengan pesan berbeda dari API.
+E2E Step 5.8 (Playwright) dijalankan di CP5.
 
 ---
 

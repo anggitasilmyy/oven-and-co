@@ -8,7 +8,7 @@ const auth = require('../../middlewares/auth');
 const requireRole = require('../../middlewares/requireRole');
 const salesReportService = require('../../services/salesReport.service');
 const operationsReportService = require('../../services/operationsReport.service');
-const { validateReportQuery } = require('../../validators/adminReport.validator');
+const { validateReportQuery, validateSalesReportQuery } = require('../../validators/adminReport.validator');
 
 const router = express.Router();
 
@@ -21,10 +21,11 @@ function asyncHandler(handler) {
 router.use(auth, requireRole('owner'));
 
 // GET /api/admin/reports/sales?period=harian|mingguan|bulanan|rentang&from=YYYY-MM-DD&to=YYYY-MM-DD
+//   &category_id=ID&q=teks (CR-05 · FR-48: filter jenis cake opsional, hanya untuk bestSellers)
 router.get(
   '/sales',
   asyncHandler(async (req, res) => {
-    const filter = validateReportQuery(req.query);
+    const filter = validateSalesReportQuery(req.query);
     res.status(200).json({ status: 'success', data: await salesReportService.getSalesReport(filter) });
   })
 );

@@ -21,16 +21,22 @@ const users = {
   3: { userId: 3n, role: 'staf', isActive: true },
   4: { userId: 4n, role: 'owner', isActive: true },
 };
+// CR-05: kategori produk (filter jenis cake) — kolom tambahan fixture tidak memengaruhi uji lama
+const categories = [
+  { categoryId: 1, name: 'Roti' }, { categoryId: 2, name: 'Cake' }, { categoryId: 3, name: 'Pastry' }, { categoryId: 5, name: 'Custom Cake' },
+];
+const product = (productId, name, categoryId) => ({ productId, name, categoryId, category: { name: categories.find((c) => c.categoryId === categoryId).name } });
 const products = [
-  { productId: 1n, name: 'Classic Butter Croissant' },
-  { productId: 2n, name: 'Signature Cinnamon Roll' },
-  { productId: 4n, name: 'Roti Lama' }, // nonaktif — tetap tampil di laporan (penjualan historis)
-  { productId: 6n, name: 'Custom Celebration Cake' },
+  product(1n, 'Classic Butter Croissant', 3),
+  product(2n, 'Signature Cinnamon Roll', 1),
+  product(4n, 'Roti Lama', 1), // nonaktif — tetap tampil di laporan (penjualan historis)
+  product(6n, 'Custom Celebration Cake', 5),
 ];
 const methods = [
   { methodCode: 'qris', name: 'QRIS', methodGroup: 'qris' },
   { methodCode: 'gopay', name: 'GoPay', methodGroup: 'ewallet' },
   { methodCode: 'pay_at_store', name: 'Bayar di Toko', methodGroup: 'store' },
+  { methodCode: 'ovo', name: 'OVO', methodGroup: 'ewallet' }, // CR-05: metode tanpa transaksi (0) tetap tampil di persentase
 ];
 
 let tables;
@@ -81,6 +87,12 @@ const models = {
     },
   },
   product: { findMany: async ({ where }) => products.filter((row) => matchesWhere(row, where)) },
+  category: {
+    findUnique: async ({ where, select }) => {
+      assert.deepEqual(select, { name: true });
+      return categories.find((c) => c.categoryId === where.categoryId) ?? null;
+    },
+  },
 };
 
 // Snapshot baca: penjaga Prisma global + klien tx yang mencatat query dan mendeteksi query tumpang tindih
@@ -163,7 +175,8 @@ test('mingguan (default): kontrak & angka sama dengan mock, batas hari WIB', asy
   const { status, json } = await get('');
   assert.equal(status, 200);
   const r = json.data;
-  assert.deepEqual(Object.keys(r).sort(), ['bestSellers', 'daily', 'from', 'kpi', 'paymentMethods', 'period', 'store_name', 'to', 'todayKey', 'transactions']);
+  // CR-05: key lama tetap ada (+ field baru aditif productFilter, paymentMethodShares, fulfillmentShares)
+  assert.deepEqual(Object.keys(r).sort(), ['bestSellers', 'daily', 'from', 'fulfillmentShares', 'kpi', 'paymentMethodShares', 'paymentMethods', 'period', 'productFilter', 'store_name', 'to', 'todayKey', 'transactions']);
   assert.deepEqual([r.todayKey, r.store_name, r.period, r.from, r.to], ['2026-11-01', 'Oven & Co.', 'mingguan', '2026-10-26', '2026-11-01']);
   // #1, #2, #5 (26 Okt 00.00 WIB), #7, #8; bukan #6 (25 Okt 23.59 WIB), #3 belum lunas, #4 batal
   assert.deepEqual(r.kpi, { revenue: 410001, transactions: 5, average: 82000, itemsSold: 9 });
@@ -251,4 +264,129 @@ test('gagal basis data → 500 dengan pesan umum (detail tidak bocor)', async (t
   const { status, json } = await get();
   assert.equal(status, 500);
   assert.deepEqual(json, { status: 'error', message: 'Terjadi kesalahan pada server.' });
+});
+
+// ── CR-05 · Step 6.11 CP1 · FR-48 · FR-49 · BR-37 · BR-38 · AC-48.1 – AC-48.3 · AC-49.1 · AC-49.2 ─────────────────────────
+
+const withoutFilterFields = (r) => { const { bestSellers, productFilter, ...rest } = r; return rest; };
+
+test('CR-05 tanpa filter: productFilter null, persentase metode (semua metode, OVO 0) & pickup/delivery dari seluruh transaksi', async () => {
+  const r = (await get('?period=mingguan')).json.data;
+  assert.equal(r.productFilter, null);
+  // 5 transaksi: qris 2, pay_at_store 2 (#5 + cadangan payment_option #7), gopay 1 (pembayaran terbaru #2), ovo 0
+  assert.deepEqual(r.paymentMethodShares, [
+    { method_code: 'pay_at_store', name: 'Bayar di Toko', transactions: 2, transaction_share: 40 },
+    { method_code: 'qris', name: 'QRIS', transactions: 2, transaction_share: 40 },
+    { method_code: 'gopay', name: 'GoPay', transactions: 1, transaction_share: 20 },
+    { method_code: 'ovo', name: 'OVO', transactions: 0, transaction_share: 0 },
+  ]);
+  assert.deepEqual(r.fulfillmentShares, { pickup: { transactions: 4, transaction_share: 80 }, delivery: { transactions: 1, transaction_share: 20 } });
+  // Tanpa filter: tidak ada query kategori & query produk tetap satu (nama saja)
+  assert.deepEqual(queryLog, ['storeSetting.findFirst', 'paymentMethod.findMany', 'order.findMany', 'product.findMany']);
+});
+
+test('CR-05 invarian: Σ metode = Σ pickup/delivery = jumlah transaksi KPI = panjang tabel transaksi', async () => {
+  for (const query of ['?period=mingguan', '?period=rentang&from=2026-10-01&to=2026-11-01', '?period=harian', '?period=mingguan&q=roti']) {
+    const r = (await get(query)).json.data;
+    const n = r.kpi.transactions;
+    assert.equal(r.transactions.length, n, query);
+    assert.equal(r.paymentMethodShares.reduce((s, m) => s + m.transactions, 0), n, query);
+    assert.equal(r.fulfillmentShares.pickup.transactions + r.fulfillmentShares.delivery.transactions, n, query);
+    assert.ok(r.paymentMethodShares.some((m) => m.method_code === 'ovo'), `${query}: OVO selalu tampil`);
+  }
+});
+
+test('CR-05 filter hanya mengubah bestSellers: KPI, per hari, metode, persentase, pickup/delivery, transaksi identik', async () => {
+  const base = (await get('?period=rentang&from=2026-10-01&to=2026-11-01')).json.data;
+  for (const query of ['&category_id=1', '&q=cake', '&category_id=3&q=croissant', '&category_id=2', '&q=tidak-ada']) {
+    const filtered = (await get(`?period=rentang&from=2026-10-01&to=2026-11-01${query}`)).json.data;
+    assert.deepEqual(withoutFilterFields(filtered), withoutFilterFields(base), query);
+  }
+});
+
+test('CR-05 filter kategori (dropdown) & ketik: satu fungsi, kriteria setara = hasil sama, keduanya = AND, tanpa beda huruf', async () => {
+  const best = async (query) => (await get(`?period=rentang&from=2026-10-01&to=2026-11-01${query}`)).json.data;
+  const roti = await best('&category_id=1');
+  assert.deepEqual(roti.productFilter, { category_id: 1, category_name: 'Roti', q: null });
+  assert.deepEqual(roti.bestSellers, [
+    { product_id: '2', quantity: 3, name: 'Signature Cinnamon Roll' },
+    { product_id: '4', quantity: 1, name: 'Roti Lama' },
+  ]);
+  // Ketik "ROTI" (huruf besar) = pilih kategori Roti (nama kategori cocok)
+  const typed = await best('&q=%20ROTI%20');
+  assert.deepEqual(typed.bestSellers, roti.bestSellers);
+  assert.deepEqual(typed.productFilter, { category_id: null, category_name: null, q: 'ROTI' });
+  // Ketik "cake": nama kategori "Custom Cake" & nama produk "Custom Celebration Cake"
+  assert.deepEqual((await best('&q=cake')).bestSellers, [{ product_id: '6', quantity: 1, name: 'Custom Celebration Cake' }]);
+  // Nama produk saja
+  assert.deepEqual((await best('&q=Croissant')).bestSellers.map((b) => [b.product_id, b.quantity]), [['1', 13]]);
+  // Keduanya diisi = harus cocok keduanya
+  assert.deepEqual((await best('&category_id=1&q=lama')).bestSellers.map((b) => b.product_id), ['4']);
+  assert.deepEqual((await best('&category_id=3&q=roti')).bestSellers, []);
+  // Kategori yang ada tetapi tanpa penjualan → kosong (empty state di layar)
+  const cake = await best('&category_id=2');
+  assert.deepEqual([cake.bestSellers, cake.productFilter], [[], { category_id: 2, category_name: 'Cake', q: null }]);
+  // Filter aktif: satu query kategori + satu query produk (nama & kategori), semua lewat tx berurutan
+  assert.deepEqual(queryLog.slice(-5), ['storeSetting.findFirst', 'paymentMethod.findMany', 'category.findUnique', 'order.findMany', 'product.findMany']);
+  assert.deepEqual([globalCalls, overlapped], [[], false]);
+});
+
+test('CR-05 filter diterapkan sebelum batas 5 produk (produk cocok di luar 5 besar keseluruhan tetap tampil)', async () => {
+  const extra = [10n, 11n, 12n, 13n, 14n, 15n].map((id) => product(id, `Pastry ${id}`, 3));
+  products.push(...extra, product(20n, 'Lava Cake', 2));
+  try {
+    tables.orders.push({
+      ...tables.orders[0], orderId: 99n, orderNumber: 'OVC-T-099',
+      items: [...extra.map((p) => ({ productId: p.productId, quantity: 50 })), { productId: 20n, quantity: 1 }],
+      payments: [],
+    });
+    const all = (await get('?period=mingguan')).json.data;
+    assert.equal(all.bestSellers.length, 5);
+    assert.ok(!all.bestSellers.some((b) => b.product_id === '20'), 'Lava Cake di luar 5 besar keseluruhan');
+    const cake = (await get('?period=mingguan&category_id=2')).json.data;
+    assert.deepEqual(cake.bestSellers, [{ product_id: '20', quantity: 1, name: 'Lava Cake' }]);
+    assert.deepEqual((await get('?period=mingguan&q=lava')).json.data.bestSellers, cake.bestSellers);
+  } finally {
+    products.splice(4);
+  }
+});
+
+test('CR-05 validasi filter → 400 (pesan sama dengan mock) sebelum transaksi dibuka; kosong = tanpa filter', async () => {
+  const cases = [
+    ['&category_id=abc', 'Kategori tidak valid.'],
+    ['&category_id=0', 'Kategori tidak valid.'],
+    ['&category_id=1.5', 'Kategori tidak valid.'],
+    ['&category_id=-1', 'Kategori tidak valid.'],
+    ['&category_id=2147483648', 'Kategori tidak valid.'],
+    ['&category_id=1&category_id=2', 'Kategori tidak valid.'],
+    [`&q=${'a'.repeat(51)}`, 'Kata kunci maksimal 50 karakter.'],
+    ['&q=a&q=b', 'Kata kunci tidak valid.'],
+    ['&period=tahunan&category_id=abc', 'Periode laporan tidak valid.'], // periode dicek lebih dulu (validator lama)
+  ];
+  for (const [query, message] of cases) {
+    const { status, json } = await get(`?period=mingguan${query}`.replace('?period=mingguan&period=', '?period='));
+    assert.deepEqual([status, json.message], [400, message], query);
+  }
+  assert.deepEqual(txCalls, []);
+  for (const query of [`&q=${'a'.repeat(50)}`, `&q=%20%20${'b'.repeat(50)}%20`, '&q=', '&q=%20%20', '&category_id=']) {
+    assert.equal((await get(`?period=mingguan${query}`)).status, 200, query);
+  }
+  assert.equal((await get('?period=mingguan&q=%20%20&category_id=')).json.data.productFilter, null);
+});
+
+test('CR-05 kategori tidak ada → 400 "Kategori tidak ditemukan." (dicek di snapshot); Staf tetap 403', async () => {
+  const { status, json } = await get('?period=mingguan&category_id=9');
+  assert.deepEqual([status, json.message], [400, 'Kategori tidak ditemukan.']);
+  assert.ok(!queryLog.includes('order.findMany'));
+  assert.equal((await get('?period=mingguan&category_id=1', tokenFor('3'))).status, 403);
+  assert.equal((await get('?period=mingguan&category_id=1', null)).status, 401);
+});
+
+test('CR-05 data kosong: persentase null ("–"), OVO & semua metode tetap tampil, pickup/delivery 0', async () => {
+  tables.orders = [];
+  const r = (await get('?period=mingguan&category_id=1')).json.data;
+  assert.deepEqual(r.bestSellers, []);
+  assert.deepEqual(r.paymentMethodShares.map((m) => [m.method_code, m.transactions, m.transaction_share]),
+    [['pay_at_store', 0, null], ['gopay', 0, null], ['ovo', 0, null], ['qris', 0, null]]);
+  assert.deepEqual(r.fulfillmentShares, { pickup: { transactions: 0, transaction_share: null }, delivery: { transactions: 0, transaction_share: null } });
 });
