@@ -16,7 +16,7 @@ pembayaran, tracking, loyalty. Admin (Owner & Staf): pesanan, stok, produk, prom
 | Pengunjung | Katalog, cari, detail & ulasan, desain custom cake, isi keranjang, daftar, masuk, reset sandi |
 | Pelanggan (role `customer`) | Hak Pengunjung + checkout, bayar, tracking, batal, riwayat & pesan lagi, ulasan, poin, voucher, profil & alamat, wishlist, notifikasi |
 | Staf (role `staf`) | Login admin, pesanan & status, verifikasi kode pickup, kalender produksi, produk & opsi custom cake, komposisi bahan (FR-39), stok & kebutuhan bahan (FR-40), pelanggan & ulasan; supplier, purchase order, penerimaan bahan, buku mutasi & stock opname (FR-41 – FR-44, CR-04a). Landing: Pesanan |
-| Owner (role `owner`) | Hak Staf + dashboard, laporan & ekspor, promo & loyalty, pengaturan toko & akun staf. Landing: Dashboard |
+| Owner (role `owner`) | Hak Staf + dashboard, laporan & ekspor (termasuk filter jenis cake, persentase metode bayar & pickup/delivery, kebutuhan bahan & estimasi biaya bahan harian — CR-05), promo & loyalty, pengaturan toko & akun staf. Landing: Dashboard |
 | Payment Gateway | Eksternal; disimulasikan pada prototype |
 | Sistem | Notifikasi, riwayat status, audit log, pembatalan otomatis, saldo awal bahan (CR-04a) |
 
@@ -71,10 +71,15 @@ pembayaran, tracking, loyalty. Admin (Owner & Staf): pesanan, stok, produk, prom
 | FR-45 | Kelola Work Order: buat & ubah Draft, mulai (snapshot resep), batal; isian awal hanya baca dari AD-07 & AD-05 (CR-04b) | Must | AD-13 |
 | FR-46 | Catat pengeluaran bahan & hasil produksi, pembalik & koreksi; standar/aktual/selisih per WO (CR-04b) | Must | AD-13 detail WO |
 | FR-47 | Laporan operasional: pembelian dipesan, penerimaan, sisa dibatalkan, mutasi stok, pemakaian standar/aktual/selisih, hasil produksi, rencana vs hasil, omzet pembanding AD-08, analisis FR-40; ekspor Excel/PDF (CR-04c) | Should | AD-08 tab Operasional |
+| FR-48 | Filter laporan berdasarkan jenis cake dengan dua cara memasukkan kriteria pada satu fungsi filter — memilih dari pilihan yang tersedia (otomatis) atau mengetik nama produk/jenis cake (manual), dapat dipakai bersama — yang hanya menyaring analisis penjualan produk & best seller, dan menampilkan produk best seller (CR-05) | Should | AD-08 tab Penjualan |
+| FR-49 | Persentase metode pembayaran berdasarkan jumlah transaksi (semua metode yang tersedia, OVO tersendiri; tanpa persentase nominal) dan jumlah & persentase pesanan pickup & delivery, dari seluruh transaksi periode (CR-05) | Should | AD-08 tab Penjualan |
+| FR-50 | Kebutuhan bahan dari resep & Work Order yang ada dan estimasi biaya bahan untuk satu hari dari harga PO valid yang ada (bukan Draft/Dibatalkan); tanpa harga → belum dapat dihitung (CR-05) | Should | AD-08 tab Operasional (bagian tambahan) |
 
 FR-41 – FR-44 disetujui Pemilik Project 12 Nov 2026 (CR-04a, bagian 13); implementasi bertahap di Step 6.8 CP2 – CP7.
 FR-45 – FR-46 berlaku sejak tahap CR-04b dimulai (Step 6.9; keputusan desain K09 – K14, K25 disetujui 12 Nov 2026;
 izin mulai tahap oleh Pemilik Project setelah CR-04a selesai, bagian 14). FR-47 berlaku sejak tahap CR-04c (Step 6.10; bagian 15).
+FR-48 – FR-50 ditetapkan oleh CR-05 (bagian 16; Step 6.11); implementasi hanya per CP yang diizinkan Pemilik Project — saat ini
+**CP0 (dokumentasi)**, kode belum diubah.
 
 ## 4. Status Pesanan
 
@@ -136,7 +141,13 @@ dengan label "Bayar saat ambil" + kode pickup. Lalu sedang_disiapkan → siap_di
 | BR-36 | Hasil produksi: satu dokumen `normal` per WO lewat penyelesaian; hasil 0 sah; koreksi 0 → q dengan pengganti langsung, p → q dengan pembalik + pengganti, p → 0 dengan pembalik saja; p → 0 kondisi terminal (koreksi berikutnya 409; produksi baru memakai WO baru) (CR-04b) |
 | BR-33 | Laporan operasional: periode AD-08, dasar tanggal per laporan (bagian 15), satu snapshot, standar/aktual/selisih terpisah; omzet hanya dari aturan AD-08; batas agregat kebijakan (422) & serialisasi eksak (CR-04c) |
 
-BR-25 – BR-29, BR-36 berlaku sejak tahap CR-04b (bagian 14). BR-33 berlaku sejak tahap CR-04c (bagian 15;
+| BR-37 | Filter jenis cake: satu fungsi filter dengan dua cara memasukkan kriteria — pilih kategori dari tabel `categories` (`category_id`) atau ketik teks (`q`, cocok tanpa membedakan huruf besar/kecil dengan nama produk atau nama kategori); keduanya diisi = harus cocok keduanya; kosong = tanpa filter. Kategori & nama dibaca dari data produk saat ini. **Cakupan:** hanya analisis penjualan produk & best seller (panel Produk Terlaris); ringkasan, metode pembayaran (termasuk OVO), pickup/delivery, dan transaksi tetap seluruh transaksi periode, dengan keterangan cakupan di layar. "Manual" hanya mengetik kriteria — bukan input transaksi, edit angka laporan, input harga, atau pengelolaan data manual (CR-05) |
+| BR-38 | Best seller = aturan AD-08 yang ada (Σ `order_items.quantity` pesanan lunas & tidak dibatalkan pada periode, urut jumlah turun lalu `product_id`, 5 produk) dengan filter BR-37; tanpa filter hasil identik dengan sebelumnya. Persentase metode bayar = jumlah transaksi per metode ÷ seluruh transaksi periode (semua metode `payment_methods` tampil, termasuk 0, sehingga OVO selalu terlihat; metode = pembayaran terbaru atau `payment_option`; tanpa persentase nominal); jumlah & persentase pickup/delivery = jumlah pesanan per `fulfillment_type` ÷ seluruh transaksi periode. Transaksi = pesanan lunas & tidak dibatalkan (definisi AD-08); tidak dipengaruhi filter BR-37 (CR-05) |
+| BR-39 | Estimasi biaya bahan harian tanggal D: kebutuhan = Σ `qty_planned × qty_per_unit` Work Order Draft/Diproses/Selesai dengan `production_date` = D (Dibatalkan tidak dihitung; takaran `work_order_recipes` bila sudah dimulai, selain itu `product_materials`); harga satuan = `purchase_order_items.unit_price` PO terakhir yang memuat bahan dengan `ordered_at` ≤ D dan status Dipesan/Diterima Sebagian/Diterima (**PO Draft & Dibatalkan tidak dipakai**); biaya per bahan = round(kebutuhan × harga) setengah menjauhi nol (BR-22); bahan tanpa harga → biaya **belum dapat dihitung**, tanpa angka asumsi/dummy, tidak ikut total, total ditandai belum lengkap. Bukan HPP (CR-05) |
+| BR-40 | Laporan CR-05 hanya membaca data MySQL yang ada dalam satu snapshot; tanpa tabel, kolom, atau penyimpanan laporan baru (CR-05) |
+
+BR-25 – BR-29, BR-36 berlaku sejak tahap CR-04b (bagian 14). BR-37 – BR-40 ditetapkan oleh CR-05 (bagian 16; padanan BRD
+RB-38 – RB-41). BR-33 berlaku sejak tahap CR-04c (bagian 15;
 `docs/change-requests/CR-04_DRAFT_0.8.3.md` §13). Padanan kode BRD BR-17 – BR-36 adalah RB-18 – RB-37.
 
 Stok ready berkurang saat pesanan DIBUAT dan kembali saat dibatalkan (TF-12).
@@ -254,6 +265,8 @@ Rincian normatif: `docs/change-requests/CR-04_DRAFT_0.8.3.md` (§2 – §7, §10
 | Selesaikan WO (CR-04b) | WO Diproses; hasil bilangan bulat 0 – 10.000; pengeluaran terakhir opsional (aturan pengeluaran) | 400 / 409 |
 | Pembalik & koreksi produksi (CR-04b) | Pengeluaran: aturan pembalik/koreksi CR-04a, WO bukan Draft. Hasil: pembalik hanya dokumen berlaku qty > 0; koreksi ke 0 – 10.000 ≠ qty asal (BR-36); pengganti langsung hanya atas hasil 0; tanpa dokumen berlaku → 409 `DOCUMENT_ALREADY_SUPERSEDED` | 400 / 409 |
 | Laporan operasional (CR-04c) | Periode & rentang = aturan AD-08 (harian/mingguan/bulanan/rentang ≤ 92 hari, tidak melewati hari ini); magnitudo agregat kuantitas > 999.999.999.999,999 atau rupiah > 9.999.999.999.999,99 (termasuk negatif) → 422 `REPORT_AGGREGATE_LIMIT`; kehilangan presisi → 500 `MILLI_PRECISION_LOST`; tanpa data sebagian | 400 / 422 / 500 |
+| Filter jenis cake (CR-05) | `category_id` ID kategori yang ada; `q` teks 1 – 50 karakter setelah trim (kosong = tanpa filter); keduanya opsional | 400 |
+| Biaya bahan harian (CR-05) | `date` `YYYY-MM-DD` valid, ≤ hari ini + 29 (WIB); kosong = hari ini | 400 |
 
 ## 7. Daftar Layar & Rute
 
@@ -305,7 +318,7 @@ Admin (layout desktop, sidebar; < 1024 px sidebar menjadi drawer):
 | AD-05 | Kalender Produksi | /admin/kalender | Staf, Owner |
 | AD-06 | Produk & Opsi Custom Cake (+ modal Komposisi Bahan, CR-03) | /admin/produk | Staf, Owner |
 | AD-07 | Stok (+ tab Kebutuhan Bahan, CR-03; + riwayat mutasi, stock opname, pembalik/koreksi stok masuk, CR-04a) | /admin/stok | Staf, Owner |
-| AD-08 | Laporan: tab Penjualan (default) & tab Operasional (`?tab=operasional`, CR-04c) | /admin/laporan | Owner |
+| AD-08 | Laporan: tab Penjualan (default; + filter jenis cake, persentase metode bayar & pickup/delivery — CR-05) & tab Operasional (`?tab=operasional`, CR-04c; + bagian Kebutuhan & Estimasi Biaya Bahan Harian — CR-05) | /admin/laporan | Owner |
 | AD-09 | Promo & Loyalty | /admin/promo | Owner |
 | AD-10 | Pelanggan & Ulasan | /admin/pelanggan | Staf, Owner |
 | AD-11 | Pengaturan | /admin/pengaturan | Owner |
@@ -315,7 +328,9 @@ Admin (layout desktop, sidebar; < 1024 px sidebar menjadi drawer):
 AD-12 ditambahkan oleh CR-04a (menu sidebar baru; diimplementasikan di Step 6.8 CP6). AD-13 Produksi
 (`/admin/produksi`, Staf & Owner, K09) ditambahkan oleh CR-04b (Step 6.9) dan wajib menampilkan keterangan bahwa hasil
 produksi tidak menambah stok produk siap jual (K13). Tab Operasional AD-08 (`?tab=operasional`, Owner, K15/K18) ditambahkan oleh CR-04c (Step 6.10); tab Penjualan &
-`/reports/sales` tidak berubah.
+`/reports/sales` tidak berubah. CR-05 (bagian 16) memperluas tab Penjualan secara aditif dan menambah bagian Kebutuhan &
+Estimasi Biaya Bahan Harian di tab Operasional (endpoint terpisah; bagian CR-04c yang ada tidak berubah), tanpa rute atau menu
+baru.
 
 ## 8. Data Dictionary (44 tabel)
 
@@ -511,6 +526,10 @@ Simpan semua nilai berikut di store_settings / konstanta agar mudah diganti:
 | Retensi `operation_requests` | Tanpa batas waktu (prototype) | CR-04a |
 | Batas stok & harga | Stok/kuantitas 0 – 99.999.999,99; harga > 0 – 9.999.999.999,99 | CR-04a |
 | Lock wait transaksi stok | 2 detik; 1205/1213 → rollback penuh | CR-04a |
+| Kategori & nama produk di filter laporan | Dibaca dari data produk saat ini (tanpa salinan di `order_items`); perubahan kategori/nama memengaruhi hasil filter periode lampau | CR-05 |
+| Pembulatan persentase | 1 desimal, setengah menjauhi nol, dari nilai eksak; total 0 → "–"; jumlah boleh ≠ 100,0 | CR-05 |
+| Harga bahan untuk estimasi biaya | Hanya harga PO yang ada (bukan Draft/Dibatalkan); tanpa harga → belum dapat dihitung, tanpa harga asumsi/dummy | CR-05 |
+| Tanggal estimasi biaya bahan | Satu tanggal, ≤ hari ini + 29 (jendela Work Order); default hari ini | CR-05 |
 
 Teks keterangan wajib di tab Kebutuhan Bahan (CR-03 + E-6 versi CR-04b + E-11, memuat E-1 – E-11, selalu tampil; **teks AKTIF**): *"Angka ini estimasi, bukan
 catatan pemakaian bahan. Dihitung dari pesanan pre-order & custom yang sudah dikonfirmasi atau sedang disiapkan —
@@ -582,7 +601,9 @@ Yang TIDAK berubah: checkout, pembatalan, BR-01 – BR-12, alur & status pesanan
 `raw_materials` (struktur, presisi, Catat Stok Masuk, koreksi stok), `daily_stocks`, `products.ingredients`, Kalender
 AD-05, Dashboard AD-02, laporan AD-08, web pelanggan. Tetap di luar lingkup: master satuan & konversi, alokasi
 tersimpan, pengurangan stok bahan otomatis, resep per varian/opsi, HPP & harga beli, supplier, purchase order,
-produksi/work order, laporan bahan/pembelian/produksi.
+produksi/work order, laporan bahan/pembelian/produksi. *(Diubah kemudian: supplier, PO & produksi oleh CR-04 — bagian 13 –
+15; estimasi biaya bahan harian dari harga PO yang sudah ada oleh CR-05 — bagian 16. HPP dan pengelolaan harga bahan tetap di
+luar lingkup.)*
 
 ## 13. Catatan Perubahan Requirement — CR-04 (tahap CR-04a: Supplier & Purchasing)
 
@@ -806,6 +827,8 @@ AD-12, web pelanggan, dan dokumen PDF sumber.
 - Lingkup: tab Operasional AD-08 (`/admin/laporan?tab=operasional`), `GET /api/admin/reports/operations?period=…&from=&to=`
   (Owner; `request_id` ditolak seperti GET lain). Hanya membaca — tidak menulis stok, buku mutasi, atau dokumen. Tanpa migrasi.
 - Tetap di luar lingkup: modul keuangan/akuntansi, HPP, peramalan, filter supplier/bahan/produk (K16), laporan omzet kedua.
+  *Catatan CR-05 (bagian 16):* K16 tetap berlaku untuk tab Operasional (tidak berubah); filter jenis cake ditambahkan pada tab
+  Penjualan, dan `/reports/sales` diperluas secara aditif.
 
 | Requirement | Lama (CR-04b) | Baru (CR-04c) |
 |---|---|---|
@@ -862,3 +885,94 @@ AC-42.1 (nilai PO/penerimaan di laporan = detail PO AD-12), AC-46.5 (standar/akt
 
 Yang TIDAK berubah oleh CR-04c: tab Penjualan AD-08 & `/reports/sales`, Dashboard AD-02, aturan & API FR-40, CR-04a/CR-04b
 (dokumen, buku mutasi, aturan bisnis), skema database, dan dokumen PDF sumber.
+
+## 16. Catatan Perubahan Requirement — CR-05 (Laporan Penjualan Owner & Estimasi Biaya Bahan Harian)
+
+- Tanggal: 18 Desember 2026. Status: **Disetujui Pemilik Project (S)** — keputusan final F-01 – F-08; masukan dosen dicatat
+  sebagai konteks, **tanpa klaim** bahwa dosen menyetujui rincian CR-05. Dokumen PDF BRD/PRD/Analisis tidak diubah.
+- Dokumen sumber: `docs/change-requests/CR-05_Laporan_Owner_Biaya_Bahan.md` (versi 1.2, normatif) dan rekaman
+  `docs/change-requests/CR-05_Persetujuan_Pemilik_Project.md` (versi 1.2). Versi 1.0 (tabel harga bahan, CSV, produk terendah,
+  filter tipe, laporan mingguan/bulanan) **dicabut**; pertanyaan terbuka versi 1.1 **seluruhnya dijawab** oleh F-01 – F-08.
+- Implementasi: Step 6.11 di `docs/ROADMAP.md` (CP0 – CP5), hanya per CP yang diizinkan. Status: **CP0**; kode, skema, dan
+  database belum berubah.
+
+Lingkup CR-05 hanya empat kebutuhan dosen:
+
+| No | Kebutuhan | Requirement |
+|---|---|---|
+| 1 | Laporan Owner: filter jenis cake (pilih atau ketik), best seller, persentase metode pembayaran termasuk OVO, jumlah & persentase pickup dan delivery | FR-48, FR-49; BR-37, BR-38 |
+| 2 | Dataset: MySQL & tabel yang ada, data laporan dari sumber yang benar, tanpa penyimpanan baru | BR-40 |
+| 3 | Kebutuhan bahan dari resep & Work Order yang ada; estimasi biaya bahan untuk satu hari dari harga PO valid yang ada; tanpa harga → belum dapat dihitung, tanpa angka asumsi/dummy | FR-50; BR-39 |
+| 4 | Filter manual = pengguna mengetik sendiri kriteria filter; bukan input transaksi, edit angka laporan, input harga, atau pengelolaan data manual | FR-48; BR-37 |
+
+Keputusan final (rincian dokumen CR bagian 3):
+
+| Kode | Keputusan |
+|---|---|
+| F-01 | Satu fungsi filter jenis cake, dua cara: **otomatis** — pilih kategori dari dropdown (tabel `categories`, lewat `GET /api/categories` yang ada); **manual** — ketik nama produk atau jenis cake (cocok dengan nama produk atau nama kategori). Keduanya dapat dipakai bersama (keduanya harus cocok); data kategori & produk yang ada |
+| F-02 | Persentase metode pembayaran berdasarkan **jumlah transaksi**; OVO tampil sebagai metode tersendiri; semua metode lain yang tersedia di `payment_methods` juga tampil; **tanpa persentase nominal** |
+| F-03 | Pickup & delivery: jumlah dan persentase pesanan dari seluruh transaksi periode, memakai `orders.fulfillment_type` |
+| F-04 | Filter hanya berlaku untuk analisis penjualan produk & best seller (panel Produk Terlaris); persentase pembayaran, OVO, pickup, delivery — dan bagian laporan lain — tetap menghitung seluruh transaksi periode; keterangan cakupan wajib tampil |
+| F-05 | MySQL yang ada; tanpa tabel, kolom, migrasi, seed, atau penyimpanan laporan baru; tanpa CSV; ekspor Excel/PDF yang ada dipertahankan **tanpa pengembangan** — bagian baru CR-05 tidak masuk file ekspor |
+| F-06 | Resep & Work Order yang ada; harga dari PO valid (Dipesan, Diterima Sebagian, Diterima); **PO Draft & Dibatalkan tidak dipakai**; estimasi satu hari; tanpa harga → **belum dapat dihitung**; tanpa harga dummy/asumsi, HPP, margin, biaya aktual, laporan mingguan/bulanan |
+| F-07 | Tampil di halaman laporan Owner AD-08 sebagai **bagian tambahan pada tab Operasional**; tanpa halaman atau menu baru |
+| F-08 | Manual = mengetik sendiri kriteria filter; bukan input transaksi, edit angka laporan, input harga, atau pengelolaan data manual |
+
+**Data (tanpa perubahan skema):** `orders`, `order_items`, `products`, `categories`, `payments`, `payment_methods` (laporan
+penjualan); `work_orders`, `work_order_recipes`, `product_materials`, `raw_materials`, `purchase_orders`,
+`purchase_order_items` (biaya bahan) — semuanya hanya dibaca. Tanpa migrasi, seed, tabel/kolom, atau index baru. Data
+Dictionary (bagian 8) tetap 44 tabel.
+
+| Requirement | Lama (CR-04c) | Baru (CR-05) |
+|---|---|---|
+| Functional requirement | FR-01 – FR-47 | + FR-48 – FR-50 (bagian 3) |
+| Business rule | … BR-36 | + BR-37 – BR-40 (bagian 5) |
+| Business requirement / fitur PRD / use case | BR-027, A-15, UC-38 | + BR-028 (BRD); A-08 & A-15 diperluas (PRD), tanpa nama resmi di dokumen CR; UC-39 Memfilter Laporan Penjualan per Jenis Cake (Owner); UC-27 & UC-38 diperluas |
+| Validation rules | CR-04c | + filter jenis cake, biaya bahan harian (bagian 6) |
+| Data dictionary | 44 tabel | Tidak berubah |
+| Layar | AD-08 tab Penjualan & Operasional | Tab Penjualan diperluas; tab Operasional + bagian Kebutuhan & Estimasi Biaya Bahan Harian (bagian 7); tanpa rute/menu baru |
+| Hak akses | — | Owner (AD-08); Staf 403 |
+
+### API CR-05 (Owner; Staf 403; hanya membaca)
+
+| Endpoint | Isi |
+|---|---|
+| `GET /api/admin/reports/sales?period=&from=&to=&category_id=&q=` | Perluasan aditif: filter jenis cake (BR-37) hanya untuk `bestSellers`; field baru `productFilter`, `paymentMethodShares` (semua metode termasuk OVO: jumlah transaksi & persentase), `fulfillmentShares` (pickup & delivery: jumlah & persentase). Field lama lain tidak berubah & tidak dipengaruhi filter; tanpa filter respons lama identik |
+| `GET /api/admin/reports/material-costs?date=YYYY-MM-DD` (baru) | Kebutuhan bahan per bahan dari WO tanggal itu, harga satuan & sumbernya (nomor PO, tanggal pesan), biaya per bahan atau status belum dapat dihitung, total estimasi biaya harian, penanda belum lengkap, bahan tanpa harga, produk tanpa komposisi. Satu `runInReadSnapshot`; 422 `REPORT_AGGREGATE_LIMIT` & 500 `MILLI_PRECISION_LOST` seperti CR-04c |
+
+`GET /api/admin/reports/operations` (CR-04c) **tidak berubah**: bagian baru di tab Operasional dimuat lewat endpoint terpisah
+dengan pemilih tanggal sendiri. Tanpa endpoint tulis. Mode mock memakai aturan murni yang sama.
+
+### Acceptance criteria CR-05
+
+- AC-48.1 Memilih kategori dan mengetik teks memakai fungsi filter yang sama; kriteria setara → hasil sama; keduanya diisi =
+  keduanya harus cocok; Reset → hasil tanpa filter.
+- AC-48.2 Filter hanya mengubah `bestSellers`; tanpa filter respons `/reports/sales` lama identik (IT-29 & regresi Step 5.8
+  lulus); keterangan cakupan tampil.
+- AC-48.3 Pencocokan teks tanpa membedakan huruf besar/kecil, pada nama produk & nama kategori.
+- AC-49.1 Semua metode tampil termasuk OVO (walau 0); Σ transaksi metode = `kpi.transactions`; persentase jumlah transaksi
+  1 desimal; tanpa persentase nominal; tidak dipengaruhi filter.
+- AC-49.2 Pickup + delivery = `kpi.transactions`; jumlah & persentase 1 desimal; tidak dipengaruhi filter.
+- AC-50.1 Kebutuhan bahan = Σ rencana WO non-batal tanggal D × takaran (snapshot/resep saat ini), eksak.
+- AC-50.2 Harga = PO valid terakhir yang dipesan ≤ D; PO Draft & Dibatalkan tidak pernah dipakai; biaya eksak ke sen.
+- AC-50.3 Bahan tanpa harga → "Belum dapat dihitung" tanpa angka pengganti; total ditandai belum lengkap.
+- AC-50.4 Bagian tampil di tab Operasional AD-08; bagian CR-04c, `/reports/operations`, dan ekspor Excel/PDF tidak berubah;
+  Owner saja; hanya membaca.
+- AC-NF Mode mock = API; 360 – 1920 px tanpa overflow; skeleton, empty state, toast; AD-02, AD-07, AD-12, AD-13 tidak berubah.
+
+Uji integrasi usulan: IT-39 – IT-42 (dokumen CR bagian 9).
+
+### Ketertelusuran CR-05
+
+| FR | UC | BR | AC | Layar | IT | PRD / BRD |
+|---|---|---|---|---|---|---|
+| FR-48 | UC-39 | BR-37, BR-38, BR-40 | AC-48.1 – AC-48.3 | AD-08 tab Penjualan | IT-29, IT-39 | A-08 diperluas / BR-028 |
+| FR-49 | UC-27 (diperluas) | BR-38, BR-40 | AC-49.1, AC-49.2 | AD-08 tab Penjualan | IT-40 | A-08 diperluas / BR-028 |
+| FR-50 | UC-38 (diperluas) | BR-22, BR-39, BR-40 | AC-50.1 – AC-50.4 | AD-08 tab Operasional (bagian tambahan) | IT-41, IT-42 | A-15 diperluas / BR-028 |
+
+Tetap di luar lingkup CR-05: produk penjualan terendah sebagai fitur khusus, filter tipe Ready/Pre-order/Custom, persentase
+nominal pembayaran, tabel `material_prices` atau input/pengelolaan harga bahan, harga dummy/asumsi, CSV dan pengembangan ekspor
+Excel/PDF, laporan biaya mingguan/bulanan, biaya aktual/pembandingan pemakaian aktual, HPP & margin, modul akuntansi/keuangan,
+modul supplier/pembelian baru, peramalan, input transaksi manual, edit angka laporan, tabel laporan tersimpan, halaman/menu
+baru. Yang TIDAK berubah: CR-03, CR-04a, CR-04b, CR-04c (bagian Operasional yang ada, `/reports/operations`, FR-40), Dashboard
+AD-02, checkout, pembatalan, web pelanggan, dan skema database.

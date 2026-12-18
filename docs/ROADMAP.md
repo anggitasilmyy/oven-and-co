@@ -1879,6 +1879,57 @@ CR-02) tidak berubah.
 
 ---
 
+### Step 6.11 — Laporan Penjualan Owner & Estimasi Biaya Bahan Harian (CR-05)
+
+- Status: **CP0 (dokumentasi) selesai, menunggu pemeriksaan Pemilik Project.** CP1 – CP5 **belum diizinkan.** Branch kerja
+  `feat/cr-05-owner-reports-material-costs`. Dikerjakan setelah Step 7 & 8 (PR #40) dan #41; ditempatkan di sini karena
+  memperluas laporan Step 6.4.7/6.10.
+- Ruang lingkup (hanya empat kebutuhan dosen; keputusan final F-01 – F-08): FR-48 – FR-50, BR-37 – BR-40, AC-48.1 – AC-50.4
+  + AC-NF, IT-39 – IT-42 — `docs/SPEC.md` bagian 2, 3, 5, 6, 7, 10, 16; dokumen CR
+  `docs/change-requests/CR-05_Laporan_Owner_Biaya_Bahan.md` versi 1.2; rekaman `CR-05_Persetujuan_Pemilik_Project.md` versi 1.2.
+- Ringkas: filter jenis cake (pilih kategori dari dropdown atau ketik nama produk/jenis cake; dapat bersama) hanya untuk
+  analisis produk & best seller, dengan keterangan cakupan; persentase metode pembayaran berdasarkan jumlah transaksi (semua
+  metode, OVO tersendiri, tanpa persentase nominal); jumlah & persentase pickup/delivery dari seluruh transaksi periode;
+  kebutuhan & estimasi biaya bahan untuk satu hari (WO × resep × harga PO valid, bukan Draft/Dibatalkan; tanpa harga → belum
+  dapat dihitung) sebagai bagian tambahan di tab Operasional AD-08 lewat endpoint terpisah. Ekspor Excel/PDF yang ada tidak
+  dikembangkan.
+- **Dipakai ulang (hanya dibaca, tidak diduplikasi):** periode AD-08 (`resolveReportRange`, `validateReportQuery`),
+  `getSalesOrders`/`buildSalesReport`/`isSalesOrder` & `bestSellers`, `runInReadSnapshot`, `GET /api/categories`,
+  `work_orders`/`work_order_recipes`, `product_materials`, `raw_materials`, `purchase_orders`/`purchase_order_items`,
+  `purchaseValueRules` (pembulatan BR-22), `recipeRules.decimalToMilli`/`milliToNumber`, batas `REPORT_AGGREGATE_LIMIT`; pola
+  komponen `OrderFilters` (kotak cari + `<select>`), `fieldClass`, `useDebounce`, `BestSellersPanel`, `PaymentMethodDonut`,
+  `DashboardPanel`, `TableScroll`.
+- **Tanpa perubahan database:** tanpa Prisma schema, migrasi, seed, tabel/kolom/index baru; Data Dictionary tetap 44 tabel.
+- **Di luar lingkup:** produk terendah sebagai fitur khusus, filter tipe Ready/Pre-order/Custom, persentase nominal,
+  tabel/input/pengelolaan harga bahan, harga dummy/asumsi, CSV & pengembangan ekspor Excel/PDF, biaya aktual, biaya
+  mingguan/bulanan, HPP & margin, akuntansi, supplier/pembelian baru, peramalan, input transaksi, edit angka laporan,
+  halaman/menu baru; perubahan CR-03/CR-04a/CR-04b/CR-04c (bagian Operasional yang ada & `/reports/operations`, AD-07, AD-12,
+  AD-13, FR-40), AD-02, web pelanggan.
+- Tidak ada pertanyaan terbuka: kelima pertanyaan versi 1.1 dijawab keputusan final F-01 – F-08 (SPEC bagian 16).
+
+| CP | Isi | Ubah DB? |
+|---|---|---|
+| CP0 | Dokumen CR-05 v1.2 + rekaman v1.2; SPEC bagian 2, 3, 5, 6, 7, 10, 12/15 (catatan), 16; AGENTS.md §1; Step ini | Tidak |
+| CP1 | Backend & mock laporan penjualan: aturan murni filter jenis cake (satu fungsi untuk pilih & ketik), persentase metode bayar (jumlah transaksi) & pickup/delivery; perluasan aditif `GET /api/admin/reports/sales` + validator `category_id`, `q`; unit test & paritas | Tidak |
+| CP2 | UI tab Penjualan: komponen filter jenis cake (dropdown + kotak ketik + Reset + keterangan cakupan), best seller terfilter, persentase metode (OVO terlihat), kartu pickup & delivery | Tidak |
+| CP3 | Backend & mock biaya bahan harian: aturan murni BR-39 & `GET /api/admin/reports/material-costs?date=`; unit test & paritas | Tidak |
+| CP4 | UI bagian Kebutuhan & Estimasi Biaya Bahan Harian di tab Operasional (pemilih tanggal sendiri; bagian CR-04c tidak diubah) | Tidak |
+| CP5 | Uji penuh: server `npm test`, client `test:unit` & Vitest, harness MySQL (IT-39 – IT-42), paritas mock = API, e2e & visual 360 – 1920 px; regresi Step 5.8 & 6.7 – 6.10 (termasuk IT-29 & AC-47.x); `docs/TEST_CASES.md`; status AC di SPEC bagian 16 | Tidak (database uji saja) |
+
+Prompt per CP (setelah izin):
+
+```
+Kerjakan Step 6.11 CP<n> dari docs/ROADMAP.md (CR-05). Baca docs/SPEC.md bagian 16 dan
+docs/change-requests/CR-05_Laporan_Owner_Biaya_Bahan.md. Buat implementation plan (file & FR/BR/AC yang dicakup),
+tunggu persetujuan, kerjakan hanya CP tersebut, jalankan uji terkait, lalu laporkan ringkasan sesuai AGENTS.md §6.
+```
+
+Catatan CP0 (18 Des 2026): hanya dokumen yang berubah (`AGENTS.md`, `docs/SPEC.md`, `docs/ROADMAP.md`, dua berkas baru di
+`docs/change-requests/`). Versi 1.0 dokumen CR-05 (harga bahan manual, CSV, terendah, filter tipe, mingguan/bulanan) dicabut;
+versi 1.2 memuat keputusan final F-01 – F-08.
+
+---
+
 ## Step 7 — Testing
 
 **Tujuan:** membuktikan aturan bisnis dan validasi berjalan.
