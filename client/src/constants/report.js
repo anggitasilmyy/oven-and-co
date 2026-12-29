@@ -62,3 +62,45 @@ export const REPORT_MOVEMENT_TYPES = Object.freeze(['saldo_awal', 'stok_masuk', 
 export const REPORT_ISSUE_MOVEMENT_TYPES = Object.freeze(['pengeluaran_produksi', 'pembalik_pengeluaran', 'koreksi_pengeluaran']);
 export const REPORT_RECEIPT_MOVEMENT_TYPES = Object.freeze(['penerimaan', 'pembalik_penerimaan', 'koreksi_penerimaan']);
 export const OPERATIONS_FILE_PREFIX = 'laporan-operasional-oven-and-co';
+
+// CR-05 · FR-48 · BR-37 · AD-08 tab Penjualan — filter jenis cake; nilai sama dengan server utils/businessConstants.js
+// (uji silang tests/vitest/salesInsight.test.mjs)
+export const REPORT_PRODUCT_SEARCH_MAX = 50;
+export const REPORT_CATEGORY_ID_MAX = 2147483647;
+export const REPORT_FILTER_ERROR_TEXT = Object.freeze({
+  CATEGORY_INVALID: 'Kategori tidak valid.',
+  CATEGORY_NOT_FOUND: 'Kategori tidak ditemukan.',
+  SEARCH_INVALID: 'Kata kunci tidak valid.',
+  SEARCH_TOO_LONG: `Kata kunci maksimal ${REPORT_PRODUCT_SEARCH_MAX} karakter.`,
+});
+
+// CR-05 · FR-50 · BR-39 · AD-08 tab Operasional — kebutuhan & estimasi biaya bahan harian (Step 6.11 CP3; keputusan K3-01 –
+// K3-05). Nilai sama dengan server utils/businessConstants.js (uji silang tests/vitest/materialCost.test.mjs).
+export const MATERIAL_COST_MAX_AHEAD_DAYS = 29;
+export const MATERIAL_COST_DATE_ERROR_TEXT = Object.freeze({ INVALID: 'Tanggal tidak valid.', OUT_OF_RANGE: 'Tanggal di luar rentang.' });
+export const MATERIAL_COST_WO_STATUSES = Object.freeze(['draft', 'diproses', 'selesai']);
+export const MATERIAL_COST_PRICE_PO_STATUSES = Object.freeze(['dipesan', 'diterima_sebagian', 'diterima']);
+export const MATERIAL_COST_RECIPE_SOURCE = Object.freeze({ SNAPSHOT: 'snapshot', CURRENT: 'current' });
+export const MATERIAL_COST_STATUS = Object.freeze({ DIHITUNG: 'dihitung', BELUM_DAPAT_DIHITUNG: 'belum_dapat_dihitung' });
+
+// CR-05 · FR-50 · AD-08 tab Operasional (Step 6.11 CP4) — teks UI bagian "Kebutuhan & Estimasi Biaya Bahan Harian". Keterangan
+// wajib disalin kata per kata dari dokumen CR-05 §5.5; label "Belum dapat dihitung", "Belum lengkap — …", "resep saat ini" (§5.5);
+// empty state tanggal tanpa WO (keputusan K3-04).
+export const MATERIAL_COST_TITLE = 'Kebutuhan & Estimasi Biaya Bahan Harian';
+export const MATERIAL_COST_NOTE = 'Estimasi kebutuhan dan biaya bahan untuk satu hari, dihitung dari Work Order tanggal ini '
+  + '(kecuali yang dibatalkan) dikali resep, dan harga satuan dari purchase order terakhir yang sudah dipesan sebelum atau pada '
+  + 'tanggal ini (PO Draft dan Dibatalkan tidak dipakai). Bahan tanpa harga pembelian ditandai belum dapat dihitung. Angka ini '
+  + 'estimasi, bukan HPP, biaya aktual, atau catatan keuangan.';
+export const MATERIAL_COST_INCOMPLETE_TEXT = 'Belum lengkap — ada bahan yang belum dapat dihitung';
+export const MATERIAL_COST_NO_WORK_ORDER_TEXT = 'Tidak ada Work Order pada tanggal tersebut.'; // rumusan K3-04 (rekaman persetujuan §3a)
+export const MATERIAL_COST_STATUS_LABEL = Object.freeze({ dihitung: 'Dihitung', belum_dapat_dihitung: 'Belum dapat dihitung' });
+export const MATERIAL_COST_RECIPE_SOURCE_LABEL = Object.freeze({ snapshot: 'Snapshot saat dimulai', current: 'Resep saat ini' });
+
+// CR-05 · FR-48 · FR-49 · AD-08 tab Penjualan (Step 6.11 CP2) — UI filter jenis cake & persentase. Kriteria filter disimpan
+// di URL (?kategori=, ?cari=; CR-05 §5.1); teks keterangan kata per kata dari dokumen CR-05 §5.1 – §5.4.
+export const REPORT_CAKE_FILTER_PARAM = Object.freeze({ CATEGORY: 'kategori', SEARCH: 'cari' });
+export const REPORT_CAKE_SEARCH_DEBOUNCE_MS = 300;
+export const REPORT_CAKE_FILTER_SCOPE_TEXT = 'Filter jenis cake hanya menyaring Produk Terlaris. Ringkasan, metode pembayaran, '
+  + 'pickup/delivery, dan transaksi tetap menghitung seluruh transaksi pada periode ini.';
+export const REPORT_CAKE_FILTER_EMPTY_TEXT = 'Belum ada penjualan untuk jenis cake ini pada periode ini.';
+export const REPORT_SHARE_ROUNDING_NOTE = 'Persentase dari jumlah transaksi; total bisa tidak tepat 100% karena pembulatan.';

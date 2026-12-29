@@ -26,6 +26,8 @@ export * from './rules/production';
 export * from './rules/adminCatalog';
 // Step 5.8: rules/report (AD-08), rules/adminPromo (AD-09), rules/adminCustomer (AD-10), rules/settings (AD-11).
 export * from './rules/report';
+// CR-05 (Step 6.11 CP1): rules/salesInsight — filter jenis cake, best seller terfilter, persentase metode bayar & pickup/delivery.
+export * from './rules/salesInsight';
 export * from './rules/adminPromo';
 export * from './rules/adminCustomer';
 export * from './rules/settings';

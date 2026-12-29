@@ -3,6 +3,11 @@
 // grafik per hari, produk terlaris, metode pembayaran, tabel transaksi, Export Excel/PDF; hanya transaksi lunas yang tidak
 // dibatalkan) dan tab Operasional (CR-04c · FR-47 · UC-38 · K15 – K19, `?tab=operasional`): pembelian, penerimaan, mutasi,
 // pemakaian standar/aktual/selisih, hasil produksi, rencana vs hasil, omzet pembanding, analisis FR-40. Periode sama.
+// CR-05 · FR-48 · FR-49 (Step 6.11 CP2): filter jenis cake (?kategori=, ?cari=) hanya untuk Produk Terlaris lewat query kedua
+// (useReportCakeFilter); query utama & ekspor tetap tanpa filter; kriteria bertahan saat periode/tab berganti, tidak dikirim
+// ke /reports/operations.
+// CR-05 · FR-50 (Step 6.11 CP4): bagian Kebutuhan & Estimasi Biaya Bahan Harian di tab Operasional setelah bagian CR-04c —
+// query & pemilih tanggal sendiri (MaterialCostSection), tidak memakai periode dan tidak masuk ekspor.
 
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
@@ -15,12 +20,15 @@ import ReportPeriodFilter from '../../components/admin/ReportPeriodFilter';
 import ReportExportButtons from '../../components/admin/ReportExportButtons';
 import SalesReportBody from '../../components/admin/SalesReportBody';
 import OperationsReportBody from '../../components/admin/OperationsReportBody';
+import MaterialCostSection from '../../components/admin/MaterialCostSection';
 import useServiceQuery from '../../hooks/useServiceQuery';
+import useReportCakeFilter from '../../hooks/useReportCakeFilter';
 import { getSalesReport, getOperationsReport } from '../../services/reportService';
 import { REPORT_PERIOD, REPORT_TAB, REPORT_TABS } from '../../constants/report';
 import { formatReportPeriod } from '../../utils/reportExport';
 import { exportOperationsExcel, exportOperationsPdf } from '../../utils/operationsExport';
 import { toDateKey } from '../../utils/date';
+import { cakeFilterParams } from '../../utils/reportCakeFilter';
 
 /** Filter dari URL; periode default Mingguan (asumsi prototype, sama dengan rentang grafik Dashboard) */
 function readFilter(params) {
@@ -36,8 +44,9 @@ export default function LaporanPage() {
   const [params, setParams] = useSearchParams();
   const filter = readFilter(params);
   const isOps = params.get('tab') === REPORT_TAB.OPERASIONAL;
-  // Hanya laporan tab aktif yang dimuat (tab Penjualan & /reports/sales tidak berubah)
+  // Hanya laporan tab aktif yang dimuat. Query utama hanya menerima periode (tanpa filter jenis cake, CR-05 F-04/F-05)
   const report = useServiceQuery(() => (isOps ? getOperationsReport(filter) : getSalesReport(filter)), [filter, isOps]);
+  const cakeFilter = useReportCakeFilter(params, setParams, filter, !isOps);
   const { toast, showToast, hideToast } = useToast();
   const data = report.data && (isOps ? 'purchases' in report.data : 'kpi' in report.data) ? report.data : null;
   // Cadangan "hari ini" sebelum laporan pertama termuat (validasi rentang di filter); server tetap memvalidasi ulang
@@ -46,6 +55,7 @@ export default function LaporanPage() {
   const toParams = (next, tab) => ({
     ...(next.period === REPORT_PERIOD.RENTANG ? { periode: next.period, dari: next.from, sampai: next.to } : { periode: next.period }),
     ...(tab === REPORT_TAB.OPERASIONAL ? { tab } : {}),
+    ...cakeFilterParams(params),
   });
   const changeFilter = (next) => setParams(toParams(next, isOps ? REPORT_TAB.OPERASIONAL : REPORT_TAB.PENJUALAN), { replace: true });
   const changeTab = (tab) => setParams(toParams(filter, tab), { replace: true });
@@ -77,7 +87,8 @@ export default function LaporanPage() {
             <Skeleton variant="block" className="h-80 w-full" />
           </div>
         )}
-        {isOps ? <OperationsReportBody data={data} loading={report.loading} /> : <SalesReportBody data={data} loading={report.loading} />}
+        {isOps ? <OperationsReportBody data={data} loading={report.loading} /> : <SalesReportBody data={data} loading={report.loading} cakeFilter={cakeFilter} />}
+        {isOps && <MaterialCostSection />}
       </div>
       <Toast {...toast} onClose={hideToast} />
     </div>
