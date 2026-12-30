@@ -1002,3 +1002,14 @@ Excel/PDF, laporan biaya mingguan/bulanan, biaya aktual/pembandingan pemakaian a
 modul supplier/pembelian baru, peramalan, input transaksi manual, edit angka laporan, tabel laporan tersimpan, halaman/menu
 baru. Yang TIDAK berubah: CR-03, CR-04a, CR-04b, CR-04c (bagian Operasional yang ada, `/reports/operations`, FR-40), Dashboard
 AD-02, checkout, pembatalan, web pelanggan, dan skema database.
+
+## 17. Catatan Perubahan Requirement — CR-06 (Harga Custom Celebration Cake)
+
+- Dokumen sumber: `docs/change-requests/CR-06_Harga_Custom_Cake.md` (versi 1.0); harga jual disetujui Pemilik Project
+  29 Des 2026. Dokumen PDF BRD/PRD/Analisis tidak diubah.
+- Harga dasar Custom Celebration Cake **Rp 275.000** (menggantikan "Mulai Rp 450.000" di BRD/PRD). Opsi ukuran mengikuti PRD:
+  **Diameter 16 cm +Rp 0 · 20 cm +Rp 120.000 · 24 cm +Rp 260.000** → total dasar 16 cm Rp 275.000 · 20 cm Rp 395.000 ·
+  24 cm Rp 535.000. Rumus §5 (harga dasar + Σ extra_price) tidak berubah.
+- Harga opsi bentuk, rasa, krim/topping dan produk lain tidak berubah. Tanpa perubahan schema, migrasi, endpoint, atau layar;
+  harga database dikelola lewat AD-06. Transaksi lama tetap memakai harga snapshot.
+- Margin keuntungan **belum terverifikasi** (komponen HPP belum lengkap; lihat CR-06 bagian 6).

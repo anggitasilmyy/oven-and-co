@@ -57,24 +57,24 @@ unit.forEach(([n, ok, got]) => check(`unit: ${n}`, ok, got));
 
 // ── Builder: langkah, harga berjalan, preview
 check('Judul "Design Your Celebration Cake"', (await p.getByRole('heading', { name: 'Design Your Celebration Cake' }).count()) === 1);
-check('Harga awal = harga dasar Rp 450.000', (await total(p)) === 'Rp 450.000', await total(p));
+check('Harga awal = harga dasar Rp 275.000 (CR-06)', (await total(p)) === 'Rp 275.000', await total(p));
 check('Lanjut nonaktif sebelum memilih', await lanjut(p).isDisabled());
 check('Langkah 2 di stepper terkunci', await p.getByRole('button', { name: /^Langkah 2: Bentuk/ }).isDisabled());
 const preview0 = await p.locator('svg[role="img"]').innerHTML();
 await pickOption(p, 'Diameter 20 cm');
-check('Harga berjalan +150.000 → Rp 600.000', (await total(p)) === 'Rp 600.000', await total(p));
+check('Harga berjalan +120.000 → Rp 395.000', (await total(p)) === 'Rp 395.000', await total(p));
 check('Preview berubah saat ukuran dipilih', (await p.locator('svg[role="img"]').innerHTML()) !== preview0);
 await lanjut(p).click();
 check('Langkah 2 · Bentuk', (await p.getByText('Langkah 2 dari 6 · Bentuk').count()) === 1);
 await pickOption(p, 'Hati'); await lanjut(p).click();
 await pickOption(p, 'Red Velvet'); await lanjut(p).click();
 await pickOption(p, 'Whipped'); 
-check('Total 4 opsi = Rp 750.000', (await total(p)) === 'Rp 750.000', await total(p));
+check('Total 4 opsi = Rp 545.000', (await total(p)) === 'Rp 545.000', await total(p));
 // Kembali lewat stepper lalu ganti ukuran
 await p.getByRole('button', { name: /^Langkah 1: Ukuran/ }).click();
 check('Stepper: kembali ke langkah selesai', (await p.getByText('Langkah 1 dari 6 · Ukuran').count()) === 1);
-await pickOption(p, 'Diameter 15 cm');
-check('Ganti ukuran → harga turun ke Rp 600.000', (await total(p)) === 'Rp 600.000', await total(p));
+await pickOption(p, 'Diameter 16 cm');
+check('Ganti ukuran → harga turun ke Rp 425.000', (await total(p)) === 'Rp 425.000', await total(p));
 await p.getByRole('button', { name: /^Langkah 5: Tulisan/ }).click();
 check('Lompat ke langkah 5 (semua sebelumnya selesai)', (await p.getByText('Langkah 5 dari 6 · Tulisan').count()) === 1);
 // Tulisan maks. 30
@@ -99,26 +99,26 @@ check(`Default tanggal = H+3 (${keyOf(h3)})`, dates[3].d === keyOf(h3) && !dates
 check('Helper text H-3', (await p.getByText('Custom cake butuh minimal 3 hari untuk dibuat with care.').count()) === 1);
 const later = dates[6].d;
 await p.locator(`[data-date="${later}"]`).click();
-check('Ringkasan berisi semua pilihan', /Diameter 15 cm[\s\S]*Hati[\s\S]*Red Velvet[\s\S]*Whipped[\s\S]*Happy Birthday, Nadia![\s\S]*Pink[\s\S]*foto referensi/.test(await p.locator('#ringkasan-desain').locator('..').innerText()));
+check('Ringkasan berisi semua pilihan', /Diameter 16 cm[\s\S]*Hati[\s\S]*Red Velvet[\s\S]*Whipped[\s\S]*Happy Birthday, Nadia![\s\S]*Pink[\s\S]*foto referensi/.test(await p.locator('#ringkasan-desain').locator('..').innerText()));
 await p.getByRole('button', { name: 'Ubah Bentuk' }).click();
 check('Ubah → buka langkah Bentuk', (await p.getByText('Langkah 2 dari 6 · Bentuk').count()) === 1);
 await pickOption(p, 'Kotak');
 await p.getByRole('button', { name: /^Langkah 6: Tanggal/ }).click();
-check('Kotak (+25.000) → Rp 575.000', (await total(p)) === 'Rp 575.000', await total(p));
+check('Kotak (+25.000) → Rp 400.000', (await total(p)) === 'Rp 400.000', await total(p));
 await p.getByRole('button', { name: 'Tambah ke Keranjang' }).click(); await p.waitForTimeout(500);
 check('Toast "Ditambahkan ke keranjang"', (await p.getByRole('alert').innerText()).includes('Ditambahkan ke keranjang'));
 check('Builder kembali ke langkah 1', (await p.getByText('Langkah 1 dari 6 · Ukuran').count()) === 1);
 let cart = await p.evaluate(() => JSON.parse(localStorage.getItem('ovenco_mock_cart_guest')));
 const item = cart[0];
 check('Keranjang: design_id, harga, tanggal, foto produk WebP', cart.length === 1 && item.product_id === 6 && item.design_id >= 1000000
-  && item.price === 575000 && item.preferred_date === later && item.quantity === 1 && /\.webp$/.test(item.image_url), JSON.stringify(item));
+  && item.price === 400000 && item.preferred_date === later && item.quantity === 1 && /\.webp$/.test(item.image_url), JSON.stringify(item));
 const saved = await p.evaluate(async (id) => {
   const { getTables } = await import('/src/services/mock/db.js');
   const t = getTables('custom_cake_designs', 'custom_cake_design_options');
   return { d: t.custom_cake_designs.find((x) => x.design_id === id), o: t.custom_cake_design_options.filter((x) => x.design_id === id).map((x) => x.option_id) };
 }, item.design_id);
 check('custom_cake_designs tersimpan (tamu: user_id null)', saved.d && saved.d.user_id === null && saved.d.writing_text === 'Happy Birthday, Nadia!'
-  && saved.d.writing_color === 'Pink' && saved.d.price === 575000 && saved.d.ready_date === later && saved.d.reference_photo_url?.startsWith('data:image/jpeg'), JSON.stringify({ ...saved.d, reference_photo_url: saved.d?.reference_photo_url?.slice(0, 20) }));
+  && saved.d.writing_color === 'Pink' && saved.d.price === 400000 && saved.d.ready_date === later && saved.d.reference_photo_url?.startsWith('data:image/jpeg'), JSON.stringify({ ...saved.d, reference_photo_url: saved.d?.reference_photo_url?.slice(0, 20) }));
 check('custom_cake_design_options = 4 opsi', JSON.stringify(saved.o) === JSON.stringify([1, 5, 9, 11]), JSON.stringify(saved.o));
 // Desain buatan pengguna bertahan saat data contoh dibuat ulang (tanggal berganti)
 const kept = await p.evaluate(async (id) => {
@@ -138,7 +138,7 @@ check('Tanpa tulisan: Lanjut aktif', await lanjut(p).isEnabled());
 await lanjut(p).click();
 await p.getByRole('button', { name: 'Tambah ke Keranjang' }).click(); await p.waitForTimeout(500);
 cart = await p.evaluate(() => JSON.parse(localStorage.getItem('ovenco_mock_cart_guest')));
-check('Desain kedua = item terpisah Rp 750.000', cart.length === 2 && cart[1].price === 750000 && cart[1].design_id !== cart[0].design_id, JSON.stringify(cart.map((i) => [i.design_id, i.price])));
+check('Desain kedua = item terpisah Rp 535.000', cart.length === 2 && cart[1].price === 535000 && cart[1].design_id !== cart[0].design_id, JSON.stringify(cart.map((i) => [i.design_id, i.price])));
 await p.goto(B + '/katalog'); await p.waitForTimeout(600);
 check('Badge keranjang = 2', (await p.locator('a[aria-label^="Keranjang belanja"]').first().getAttribute('aria-label')) === 'Keranjang belanja, 2 item');
 // Pintu masuk C-11
@@ -154,7 +154,7 @@ await p.click('#masuk-submit-btn'); await p.waitForTimeout(900);
 const uc = await p.evaluate(() => JSON.parse(localStorage.getItem('ovenco_mock_cart_1') ?? '[]'));
 check('Login: item custom cake tetap ada (digabung)', uc.filter((i) => i.design_id).length >= 2, JSON.stringify(uc.map((i) => i.design_id)));
 await p.goto(B + '/custom-cake'); await p.waitForTimeout(600);
-for (const n of ['Diameter 15 cm', 'Bulat', 'Cokelat', 'Ganache']) { await pickOption(p, n); await lanjut(p).click(); }
+for (const n of ['Diameter 16 cm', 'Bulat', 'Cokelat', 'Ganache']) { await pickOption(p, n); await lanjut(p).click(); }
 await lanjut(p).click();
 await p.getByRole('button', { name: 'Tambah ke Keranjang' }).click(); await p.waitForTimeout(500);
 const last = await p.evaluate(async () => {
@@ -163,7 +163,7 @@ const last = await p.evaluate(async () => {
   const id = cart[cart.length - 1].design_id;
   return getTables('custom_cake_designs').custom_cake_designs.find((d) => d.design_id === id);
 });
-check('Pelanggan login: user_id terisi, tanpa tulisan → null', last?.user_id === 1 && last.writing_text === null && last.writing_color === null && last.price === 525000, JSON.stringify(last));
+check('Pelanggan login: user_id terisi, tanpa tulisan → null', last?.user_id === 1 && last.writing_text === null && last.writing_color === null && last.price === 350000, JSON.stringify(last));
 await c.close();
 
 // ── Regresi: halaman lain tetap jalan & foto WebP termuat

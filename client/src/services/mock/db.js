@@ -22,6 +22,8 @@
 // USER_ROW_ID_START) dipertahankan dan menggantikan rencana contoh pada produk & tanggal yang sama.
 // Step 5.8: voucher (AD-09), pengaturan toko, metode bayar, dan jam operasional (AD-11) juga masuk ADMIN_TABLES agar
 // perubahan Owner tidak hilang saat tanggal berganti. Kuota voucher tidak diterapkan ulang (sudah tersimpan).
+// CR-06: perubahan nilai seed katalog untuk perangkat lama dijalankan lewat mock/catalogPatches.js (sekali per perangkat,
+// hanya nilai yang masih sama dengan seed lama; pesanan & desain tersimpan tidak disentuh).
 
 import { lastNDateKeys } from '../../utils/date';
 import { SALES_WINDOW_DAYS } from '../../constants/dashboard';
@@ -45,6 +47,7 @@ import { buildStatusHistories } from './seed/statusHistories';
 import { expireOverdueUserOrders } from './orderCancellation';
 import { buildNotifications } from './seed/notifications';
 import { logMockEmails } from './notifications';
+import { applyCatalogPatches } from './catalogPatches';
 
 /** Naikkan bila struktur/isi seed berubah agar data lama di browser diganti */
 const SEED_VERSION = 6; // v4: foto produk asli (WebP) & review_photos dikosongkan · v5: order_status_histories · v6: notifications
@@ -151,8 +154,14 @@ function buildSeed(todayKey) {
   };
 }
 
-/** Pastikan seed sesuai versi & tanggal hari ini; buat ulang bila perlu */
+/** Pastikan seed sesuai versi & tanggal hari ini, lalu terapkan patch katalog yang belum berjalan (CR-06) */
 function ensureSeed() {
+  ensureSampleData();
+  applyCatalogPatches({ read: readMock, write: writeMock });
+}
+
+/** Buat ulang data contoh bila versi seed / tanggal berubah (katalog admin & baris pengguna dipertahankan) */
+function ensureSampleData() {
   const todayKey = getMockTodayKey();
   const meta = readMock(META_KEY);
   const userSchemaChanged = meta?.user_schema != null && meta.user_schema !== USER_SCHEMA_VERSION;
