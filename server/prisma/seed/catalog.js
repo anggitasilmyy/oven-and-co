@@ -36,7 +36,8 @@ const PRODUCTS = [
     description: 'Cake ulang tahun 20 cm dengan dekorasi buttercream.',
     ingredients: 'Tepung terigu, telur, gula, butter, susu, buttercream, pewarna makanan', allergens: 'Gluten, susu, telur',
   }),
-  product(6, 5, 'Custom Celebration Cake', 450000, 'custom', { description: 'Rancang ukuran, bentuk, rasa, krim, dan tulisan sesuai acaramu.', allergens: 'Gluten, susu, telur' }), // data contoh — harga dasar
+  // CR-06: harga dasar Rp 275.000 (menggantikan "Mulai Rp 450.000" BRD/PRD)
+  product(6, 5, 'Custom Celebration Cake', 275000, 'custom', { description: 'Rancang ukuran, bentuk, rasa, krim, dan tulisan sesuai acaramu.', allergens: 'Gluten, susu, telur' }), // data contoh — harga dasar
   product(7, 3, 'Almond Croissant', 34000, 'ready', { allergens: 'Gluten, susu, telur, kacang' }), // data contoh
   product(8, 3, 'Pain au Chocolat', 30000, 'ready', { allergens: 'Gluten, susu, telur' }), // data contoh
   product(9, 1, 'Sourdough Country Loaf', 65000, 'preorder', { allergens: 'Gluten' }), // data contoh
@@ -95,10 +96,10 @@ const PAYMENT_METHODS = [
   ['va_mandiri', 'Mandiri Virtual Account', 'va'], ['va_bri', 'BRI Virtual Account', 'va'], ['pay_at_store', 'Bayar di Toko', 'store'],
 ].map(([methodCode, name, methodGroup]) => ({ methodCode, name, methodGroup, isActive: true }));
 
-// custom_options — data contoh
+// custom_options — data contoh; opsi ukuran mengikuti CR-06 (16 cm +0 · 20 cm +120.000 · 24 cm +260.000)
 const CUSTOM_OPTIONS = [
-  [1, 'ukuran', 'Diameter 15 cm', '6–8 porsi', 0], [2, 'ukuran', 'Diameter 20 cm', '10–14 porsi', 150000],
-  [3, 'ukuran', 'Diameter 24 cm', '16–20 porsi', 300000], [4, 'bentuk', 'Bulat', null, 0], [5, 'bentuk', 'Kotak', null, 25000],
+  [1, 'ukuran', 'Diameter 16 cm', '6–8 porsi', 0], [2, 'ukuran', 'Diameter 20 cm', '10–14 porsi', 120000],
+  [3, 'ukuran', 'Diameter 24 cm', '16–20 porsi', 260000], [4, 'bentuk', 'Bulat', null, 0], [5, 'bentuk', 'Kotak', null, 25000],
   [6, 'bentuk', 'Hati', null, 50000], [7, 'rasa', 'Vanilla', null, 0], [8, 'rasa', 'Cokelat', null, 25000],
   [9, 'rasa', 'Red Velvet', null, 40000], [10, 'krim_topping', 'Buttercream', null, 0],
   [11, 'krim_topping', 'Whipped cream & buah segar', null, 60000], [12, 'krim_topping', 'Ganache cokelat', null, 50000],

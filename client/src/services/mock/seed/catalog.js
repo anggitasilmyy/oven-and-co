@@ -51,7 +51,7 @@ export const PRODUCTS = [
     ingredients: 'Tepung terigu, telur, gula, butter, susu, buttercream, pewarna makanan', // data contoh
     allergens: 'Gluten, susu, telur',
   }),
-  product(6, 5, 'Custom Celebration Cake', 450000, 'custom', { // data contoh — harga dasar
+  product(6, 5, 'Custom Celebration Cake', 275000, 'custom', { // CR-06 — harga dasar
     description: 'Rancang ukuran, bentuk, rasa, krim, dan tulisan sesuai acaramu.',
     allergens: 'Gluten, susu, telur',
   }),
@@ -112,9 +112,10 @@ export const PAYMENT_METHODS = [
 
 // custom_options — data contoh (dipakai pesanan custom cake contoh; dikelola di Step 5.2/5.7)
 export const CUSTOM_OPTIONS = [
-  { option_id: 1, option_group: 'ukuran', name: 'Diameter 15 cm', description: '6–8 porsi', extra_price: 0 },
-  { option_id: 2, option_group: 'ukuran', name: 'Diameter 20 cm', description: '10–14 porsi', extra_price: 150000 },
-  { option_id: 3, option_group: 'ukuran', name: 'Diameter 24 cm', description: '16–20 porsi', extra_price: 300000 },
+  // CR-06: opsi ukuran 16 cm +0 · 20 cm +120.000 · 24 cm +260.000 (perangkat lama: mock/catalogPatches.js)
+  { option_id: 1, option_group: 'ukuran', name: 'Diameter 16 cm', description: '6–8 porsi', extra_price: 0 },
+  { option_id: 2, option_group: 'ukuran', name: 'Diameter 20 cm', description: '10–14 porsi', extra_price: 120000 },
+  { option_id: 3, option_group: 'ukuran', name: 'Diameter 24 cm', description: '16–20 porsi', extra_price: 260000 },
   { option_id: 4, option_group: 'bentuk', name: 'Bulat', description: null, extra_price: 0 },
   { option_id: 5, option_group: 'bentuk', name: 'Kotak', description: null, extra_price: 25000 },
   { option_id: 6, option_group: 'bentuk', name: 'Hati', description: null, extra_price: 50000 },

@@ -223,9 +223,9 @@ await p.fill('#option-price', '35000'); await p.getByRole('button', { name: 'Sim
 await p.getByRole('switch', { name: 'Nonaktifkan opsi Red Velvet' }).click(); await wait(800);
 await p.getByRole('switch', { name: 'Nonaktifkan opsi Diameter 20 cm' }).click(); await wait(800);
 await p.getByRole('switch', { name: 'Nonaktifkan opsi Diameter 24 cm' }).click(); await wait(800);
-await p.getByRole('switch', { name: 'Nonaktifkan opsi Diameter 15 cm' }).click(); await wait(800);
+await p.getByRole('switch', { name: 'Nonaktifkan opsi Diameter 16 cm' }).click(); await wait(800);
 check('Opsi aktif terakhir di kelompok ditolak + toast error', (await toastText()).includes('Kelompok Ukuran harus punya minimal satu opsi aktif')
-  && (await db((getTables) => getTables('custom_options').custom_options.find((o) => o.name === 'Diameter 15 cm').is_active)));
+  && (await db((getTables) => getTables('custom_options').custom_options.find((o) => o.name === 'Diameter 16 cm').is_active)));
 await p.reload(); await wait(900);
 check('Status opsi tersimpan setelah muat ulang (Nonaktif tampil)', (await p.getByRole('switch', { name: 'Aktifkan opsi Red Velvet' }).count()) === 1);
 await loginCustomer();
@@ -237,7 +237,7 @@ const design = await svc('/src/services/customCakeService.js', 'createCustomCake
   selections: { ukuran: builder.options.ukuran[0].option_id, bentuk: builder.options.bentuk.find((o) => o.name === 'Kotak').option_id, rasa: pandan.option_id, krim_topping: builder.options.krim_topping[0].option_id },
   writingText: '', writingColor: null, referencePhoto: null, readyDate: '2026-10-19',
 });
-check('Harga desain = dasar + opsi terbaru (450.000 + 35.000 + 30.000)', design.value?.price === 515000, JSON.stringify(design));
+check('Harga desain = dasar + opsi terbaru (275.000 + 35.000 + 30.000, CR-06)', design.value?.price === 340000, JSON.stringify(design));
 check('Opsi nonaktif ditolak saat menyimpan desain', (await svc('/src/services/customCakeService.js', 'createCustomCakeDesign', {
   selections: { ukuran: builder.options.ukuran[0].option_id, bentuk: builder.options.bentuk[0].option_id, rasa: 9, krim_topping: builder.options.krim_topping[0].option_id },
   writingText: '', writingColor: null, referencePhoto: null, readyDate: '2026-10-19',

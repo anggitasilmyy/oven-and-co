@@ -16,7 +16,7 @@ Skenario uji manual:
 | Aturan | Langkah | Hasil yang diharapkan |
 |---|---|---|
 | FR-10 Lanjut nonaktif | Buka `/custom-cake`, jangan pilih ukuran | Tombol Lanjut nonaktif, "Pilih salah satu opsi untuk lanjut" |
-| Harga berjalan (SPEC §5) | Pilih Diameter 20 cm, Hati, Red Velvet, Whipped cream | Total Rp 450.000 → Rp 750.000 (dasar + Σ extra_price) |
+| Harga berjalan (SPEC §5) | Pilih Diameter 20 cm, Hati, Red Velvet, Whipped cream | Total Rp 275.000 → Rp 545.000 (dasar + Σ extra_price; harga CR-06) |
 | Kembali ke langkah | Klik lingkaran langkah 1 di stepper / "Ubah" di ringkasan | Langkah terbuka, pilihan lain tetap tersimpan |
 | Tulisan maks. 30 | Ketik lebih dari 30 karakter | Input berhenti di 30, penghitung 30/30 |
 | BR-02 H+3 | Buka langkah Tanggal | Hari ini s.d. H+2 dicoret & nonaktif; H+3 terpilih otomatis |
